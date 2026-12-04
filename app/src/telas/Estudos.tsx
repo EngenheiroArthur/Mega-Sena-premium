@@ -100,6 +100,11 @@ export function Estudos({ premium, irConta }: { premium: boolean; irConta: () =>
         ))}
         </div>
         <div className="volante-legenda"><span className="baixa">até 6,6%</span><span className="media">6,7–8,2%</span><span className="verde">8,3–10%</span><span className="alta">acima de 10%</span></div>
+        <div className="tags-legenda" aria-label="O que significam as letras">
+          <span><span className="tag c">C</span> falta sair no ciclo</span>
+          <span><span className="tag a">A</span> falta sair no ciclo das ausentes</span>
+          <span><span className="tag r">R</span> saiu no último concurso</span>
+        </div>
       </div>
         {p.juntas && (
           <aside className="juntas" aria-label="Dezenas amigas">

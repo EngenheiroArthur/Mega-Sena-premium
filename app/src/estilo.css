@@ -330,3 +330,5 @@ html{background:var(--bg)}
 .como-marcar{margin:0 0 12px;padding:10px 12px 10px 32px;border:1px solid var(--g);border-radius:12px;background:var(--card);font-size:14.5px;line-height:1.45}
 .como-marcar li{margin:2px 0}.como-marcar li.dica{list-style:none;margin-left:-20px;margin-top:6px;color:var(--mut,inherit);font-size:13.5px}
 .versao-nova{background:var(--g);color:#0a2a17;text-align:center;padding:8px 12px;font-weight:600;font-size:14.5px}.versao-nova .link{color:#0a2a17;font-weight:800;text-decoration:underline;background:none;border:0;cursor:pointer;font-size:inherit}
+/* legenda das letras C, A e R do volante de estatísticas */
+.tags-legenda{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:13px;color:var(--ink)}.tags-legenda>span{display:inline-flex;align-items:center;gap:6px}.tags-legenda .tag{margin-left:0;font-size:12px;padding:1px 7px}
