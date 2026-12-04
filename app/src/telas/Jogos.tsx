@@ -1,4 +1,5 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
+import { escolha as escolhaGuardada, guardar } from '../escolha';
 import { api, temLogin, type RespostaJogos, type Matriz } from '../api';
 import { Aviso, Mini, p2, TODAS, N, K, faixaPremio } from '../comum';
 import { sortear } from '../volante';
@@ -29,7 +30,8 @@ const NIVEIS = [
 ];
 
 export function Jogos({ premium, irConta }: { premium: boolean; irConta: () => void }) {
-  const [cartao, setCartao] = useState<Estado[]>(() => Array(N).fill(0));
+  // a escolha fica guardada fora da tela: trocar de menu (ou marcar em Estatística e dados) não perde nada
+  const [cartao, setCartao] = useState<Estado[]>(() => escolhaGuardada().cartao);
   const [modo, setModo] = useState<Estado>(2);
   const [tol, setTol] = useState(1);
   const [matriz, setMatriz] = useState<Matriz>('sena');
@@ -53,7 +55,8 @@ export function Jogos({ premium, irConta }: { premium: boolean; irConta: () => v
   const problema = fixas.length > K - 1 ? 'No máximo 5 fixas.'
     : fixas.length + variaveis.length < K ? `${K - fixas.length - variaveis.length === 1 ? 'Falta 1 dezena' : `Faltam ${K - fixas.length - variaveis.length} dezenas`}: escolha pelo menos 6 no total.` : '';
   // painel numérico: quantas dezenas jogar e quantas fixas; com ele ligado, as bolinhas travam no limite
-  const [meta, setMeta] = useState<{ total: number; fixas: number } | null>(null);
+  const [meta, setMeta] = useState<{ total: number; fixas: number } | null>(() => escolhaGuardada().meta);
+  useEffect(() => { guardar({ cartao, meta }); }, [cartao, meta]);
   const [manter, setManter] = useState(true);
   const [avisoPainel, setAvisoPainel] = useState('');
   const [infoPainel, setInfoPainel] = useState('');

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api, type Consulta, type Painel } from '../api';
 import { Mini, p2, N, K } from '../comum';
+import { escolha, guardar, marcadas, limite, MAX_APOSTA } from '../escolha';
 
 const NOMES: Record<number, string> = { 1: 'Dezena', 2: 'Dupla (duque)', 3: 'Trio', 4: 'Quadra', 5: 'Quina', 6: 'Sena' };
 /** Chance de um grupo de k dezenas sair junto num sorteio (1 dezena: 10%). */
@@ -13,7 +14,7 @@ const pct1 = (v: number) => v.toLocaleString('pt-BR', { maximumFractionDigits: v
 const JANELAS = [10, 20, 30, 50, 100, 200, 'todos'] as const;
 const GRATIS = 10;
 
-export function Estudos({ premium, irConta }: { premium: boolean; irConta: () => void }) {
+export function Estudos({ premium, irConta, irJogos }: { premium: boolean; irConta: () => void; irJogos: () => void }) {
   const [p, setP] = useState<Painel | null>(null);
   const [janela, setJanelaBase] = useState<number | 'todos'>(GRATIS);
   const [avisoPremium, setAvisoPremium] = useState(false);
@@ -21,16 +22,34 @@ export function Estudos({ premium, irConta }: { premium: boolean; irConta: () =>
   const setJanela = (j: number | 'todos') => { if (!premium && j !== GRATIS) { setAvisoPremium(true); return; } setAvisoPremium(false); setJanelaBase(j); };
   useEffect(() => { if (premium) setJanelaBase((j) => (j === GRATIS ? 50 : j)); }, [premium]);
   const [erro, setErro] = useState('');
-  const [sel, setSel] = useState<number[]>([]);
+  // a seleção é a mesma do "Faça seu jogo": começa com o que já está marcado lá e o que muda aqui aparece lá
+  const [sel, setSelBase] = useState<number[]>(() => marcadas(escolha().cartao));
+  const [avisoLimite, setAvisoLimite] = useState('');
+  const setSel = (f: (s: number[]) => number[]) => setSelBase((s) => {
+    const novo = f(s);
+    // fixas continuam fixas; as novas entram como variáveis; as desmarcadas saem do cartão
+    const c = escolha().cartao;
+    guardar({ cartao: c.map((e, i) => (novo.includes(i + 1) ? (e || 2) : 0)) });
+    return novo;
+  });
   const [comp, setComp] = useState<Consulta | null>(null);
   useEffect(() => { api.estudos(janela).then(setP).catch((e) => setErro(e.message)); }, [janela]);
   useEffect(() => {
-    if (!sel.length) { setComp(null); return; }
+    // "saíram juntas" só faz sentido até 6 dezenas (um sorteio tem 6)
+    if (!sel.length || sel.length > K) { setComp(null); return; }
     let vivo = true;
     api.consulta(sel).then((c) => { if (vivo) setComp(c); }).catch((e) => setErro(e.message));
     return () => { vivo = false; };
   }, [sel]);
-  const alternar = (d: number) => setSel((s) => (s.includes(d) ? s.filter((x) => x !== d) : s.length >= K ? s : [...s, d].sort((a, b) => a - b)));
+  const alternar = (d: number) => {
+    const lim = limite(), travado = !!escolha().meta;
+    if (!sel.includes(d) && sel.length >= lim) {
+      setAvisoLimite(travado ? `No Faça seu jogo você escolheu jogar com ${lim} dezenas. Desmarque uma, ou aumente lá no Painel numérico.` : `Uma aposta da Mega-Sena tem no máximo ${MAX_APOSTA} dezenas.`);
+      return;
+    }
+    setAvisoLimite('');
+    setSel((s) => (s.includes(d) ? s.filter((x) => x !== d) : [...s, d].sort((a, b) => a - b)));
+  };
   if (erro) return <p className="erro">{erro}</p>;
   if (!p) return <p className="sub">Carregando…</p>;
   return (
@@ -54,6 +73,7 @@ export function Estudos({ premium, irConta }: { premium: boolean; irConta: () =>
       </div>
       {avisoPremium && <p className="aviso premium-aviso">🔒 Ver os últimos 20, 30, 50, 100, 200 ou todos os concursos é do Premium. <button className="btn peq" onClick={irConta}>Ver o Premium</button></p>}
       <div className="comparar card">
+        {avisoLimite && <p className="erro" style={{ marginTop: 0 }}>{avisoLimite}</p>}
         {!sel.length ? (
           <p className="aviso" style={{ margin: 0 }}><b>Saíram juntas?</b> Toque em duas ou mais dezenas do quadro (por exemplo 10 e 53) e veja quantas vezes elas saíram no mesmo sorteio nos últimos 10, 20, 50 concursos e em toda a história.
             Cores: {LEGENDA}.</p>
@@ -61,8 +81,13 @@ export function Estudos({ premium, irConta }: { premium: boolean; irConta: () =>
           <>
             <div className="row" style={{ justifyContent: 'space-between' }}>
               <span className="row" style={{ gap: 6 }}><b>{NOMES[sel.length] ?? `${sel.length} dezenas`}</b><Mini nums={sel} on={sel} /></span>
-              <button className="btn alt peq" onClick={() => setSel([])}>Limpar</button>
+              <span className="row" style={{ gap: 6 }}>
+                {sel.length >= K && <button className="btn peq" onClick={irJogos}>Gerar jogos com estas {sel.length} →</button>}
+                <button className="btn alt peq" onClick={() => setSel(() => [])}>Limpar</button>
+              </span>
             </div>
+            <small className="aviso">{escolha().meta ? `Marcadas ${sel.length} de ${limite()} (o que você escolheu no Faça seu jogo).` : `Marcadas ${sel.length}. Você pode marcar até ${MAX_APOSTA}, o máximo de uma aposta.`} Elas já aparecem no Faça seu jogo.</small>
+            {sel.length > K && <p className="aviso" style={{ margin: 0 }}>Com mais de 6 dezenas não dá para saírem todas juntas num sorteio. A comparação "saíram juntas" vale para até 6; para o jogo, toque em <b>Gerar jogos</b>.</p>}
             {comp && comp.dezenas.join() === sel.join() && (
               <>
                 <div className="comparar-janelas">
