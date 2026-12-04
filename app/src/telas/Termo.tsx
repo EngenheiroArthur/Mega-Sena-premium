@@ -1,6 +1,6 @@
 // Termo de Uso do app. Aparece na primeira abertura (e de novo quando a versão do texto mudar)
 // e fica disponível na tela Conta.
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 const VERSAO = '2026-12-04';
 const CHAVE = 'ntm-termo-aceito';
@@ -29,6 +29,15 @@ const aceito = () => { try { return localStorage.getItem(CHAVE) === VERSAO; } ca
 export function TermoAceite() {
   const [ok, setOk] = useState(aceito);
   const [marcou, setMarcou] = useState(false);
+  // a altura da tela no celular muda quando a barra do navegador aparece ou some: acompanha a área visível
+  useEffect(() => {
+    if (ok) return;
+    const raiz = document.documentElement;
+    const medir = () => raiz.style.setProperty('--altura-tela', `${window.visualViewport?.height ?? window.innerHeight}px`);
+    medir();
+    window.addEventListener('resize', medir); window.visualViewport?.addEventListener('resize', medir);
+    return () => { window.removeEventListener('resize', medir); window.visualViewport?.removeEventListener('resize', medir); };
+  }, [ok]);
   if (ok) return null;
   const aceitar = () => { try { localStorage.setItem(CHAVE, VERSAO); } catch { /* sem armazenamento: pede de novo na próxima vez */ } setOk(true); };
   return (
@@ -36,8 +45,10 @@ export function TermoAceite() {
       <div className="termo-caixa">
         <h2 id="termo-titulo">Termo de Uso</h2>
         <div className="termo-rolagem"><TermoTexto /></div>
-        <label className="check"><input type="checkbox" checked={marcou} onChange={(e) => setMarcou(e.target.checked)} /> Tenho 18 anos ou mais, li e concordo com o Termo de Uso</label>
-        <button className="btn" disabled={!marcou} onClick={aceitar} style={{ width: '100%', marginTop: 10 }}>Aceitar e continuar</button>
+        <div className="termo-rodape">
+          <label className="check"><input type="checkbox" checked={marcou} onChange={(e) => setMarcou(e.target.checked)} /> Tenho 18 anos ou mais, li e concordo com o Termo de Uso</label>
+          <button className="btn" disabled={!marcou} onClick={aceitar} style={{ width: '100%', marginTop: 10 }}>Aceitar e continuar</button>
+        </div>
       </div>
     </div>
   );

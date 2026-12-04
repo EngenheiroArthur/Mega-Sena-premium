@@ -162,10 +162,15 @@ button.dz{font:inherit;color:inherit;text-align:left;cursor:pointer}
 .janela.media{background:#4a3a0c;border-color:var(--g)}.janela.media b{color:#ffe27a}
 .inverso-linha{display:grid;gap:4px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
 .card.inverso{border-color:var(--g)}
-.termo-fundo{position:fixed;inset:0;z-index:50;background:rgba(0,10,5,.85);display:grid;place-items:center;padding:16px}
-.termo-caixa{background:var(--sf);border:1px solid var(--g);border-radius:16px;padding:16px;width:100%;max-width:620px;max-height:calc(100vh - 32px);display:flex;flex-direction:column}
+.termo-fundo{position:fixed;inset:0;z-index:50;background:rgba(0,10,5,.85);display:flex;align-items:center;justify-content:center;overflow:auto;padding:max(10px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom))}
+.termo-caixa{background:var(--sf);border:1px solid var(--g);border-radius:16px;padding:14px;width:100%;max-width:620px;display:flex;flex-direction:column;
+  /* altura da área visível de verdade (sem a barra do navegador do celular): o botão Aceitar fica sempre na tela */
+  max-height:calc(100vh - 20px);max-height:calc(var(--altura-tela,100dvh) - 20px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+.termo-rodape{flex-shrink:0}
+.termo-rodape .check{font-size:14px;line-height:1.3}
+@media (max-height:600px){.termo-caixa h2{font-size:18px;margin-bottom:6px}.termo-texto{font-size:13.5px}}
 .termo-caixa h2{margin:0 0 8px;color:var(--g)}
-.termo-rolagem{overflow:auto;flex:1;min-height:0;border:1px solid var(--line);border-radius:12px;padding:0 12px;margin-bottom:12px;background:var(--card)}
+.termo-rolagem{overflow:auto;flex:1 1 auto;min-height:80px;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:12px;padding:0 12px;margin-bottom:12px;background:var(--card)}
 .termo-texto{font-size:14.5px}.termo-texto li{margin-bottom:8px}
 details.termo summary{cursor:pointer;font-weight:700;min-height:32px}
 .pergunta{display:flex;gap:10px;flex-wrap:wrap}
