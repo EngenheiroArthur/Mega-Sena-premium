@@ -2,23 +2,13 @@
 // grandes usam a versão rápida. Ficam em memória e, se houver pasta, em disco (Int32 little-endian).
 import { readFileSync, writeFileSync, mkdirSync, renameSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { Cnk } from './bits.ts';
+import { custo, LIMITE_GULOSO, LIMITE_NA_HORA } from './matrizes-custo.ts';
 import { matrizCobertura, matrizRapida } from './fechamento.ts';
 
+export { custo, LIMITE_GULOSO, LIMITE_NA_HORA };
+
 const memoria = new Map<string, Int32Array>();
-/** acima disso de conjuntos × vizinhos, usa a versão rápida */
-export const LIMITE_GULOSO = 3e7;
-/** acima disso a matriz demora: só é usada depois de pré-calculada (npm run matrizes) */
-export const LIMITE_NA_HORA = 2e8;
-
 const arquivo = (pasta: string, v: number, k: number, t: number) => join(pasta, `fech-v1-${v}-${k}-${t}.bin`);
-
-/** Custo aproximado: conjuntos × vizinhos de cada um. */
-export function custo(v: number, k: number, t: number): number {
-  const d = k - t, N = Cnk(v, k);
-  const viz = d <= 0 ? 1 : d === 1 ? 1 + k * (v - k) : 1 + k * (v - k) + Cnk(k, 2) * Cnk(v - k, 2);
-  return N * viz;
-}
 
 export function matrizPronta(v: number, k: number, t: number, pasta?: string): boolean {
   return memoria.has(`${v}-${k}-${t}`) || (!!pasta && existsSync(arquivo(pasta, v, k, t))) || k - t <= 0 || custo(v, k, t) <= LIMITE_NA_HORA;

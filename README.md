@@ -49,3 +49,11 @@ Exemplo (concurso 3094, base = saíram nos últimos 10 sem a linha zero, 39 deze
 | CICLO | ainda não saíram no ciclo atual |
 | TOP 60 / DOW 60 | 10 mais e 10 menos sorteadas nos últimos 60 (empate: vezes nos últimos 100, depois atraso, depois dezena). Recalculados a cada sorteio |
 | ACERTO 0 a 6 | faixa da base (`data/acertos-base.json`, planilha "Calculo acerto mega") escalada para o concurso alvo |
+
+## Versão de teste (web)
+
+`web/` é uma página única com o mesmo motor rodando no navegador (`motor.js`, gerado de `web/motor-entry.ts` com esbuild) e os dados em `dados.json`. Serve para testar enquanto o servidor e o app definitivos não ficam prontos.
+
+```
+cd web && npx esbuild@0.24.0 motor-entry.ts --bundle --format=iife --global-name=Motor --target=es2020 --outfile=motor.js
+```

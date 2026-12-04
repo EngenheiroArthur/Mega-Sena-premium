@@ -1,0 +1,284 @@
+<title>MegaSena Premium</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday tool for a lottery shop and its subscribers
+   IDEA the Mega-Sena betting slip (volante): 60 numbers in 6 rows of 10, marked by hand
+   PICTURE the slip itself, large, tapped to mark base and fixed numbers; result below
+   COLOUR deep purple ground band, gold for fixed, purple for base, white slip
+   TYPE Schibsted Grotesk throughout
+   LAYOUT laptop: slip left, options + result right; phone: title, slip, options, result */
+:root{color-scheme:light dark;--bg:light-dark(#f6f3fb,#120d1c);--card:light-dark(#fff,#1d1629);--ink:light-dark(#1b1428,#efe9f8);--mut:light-dark(#625a70,#a79fb6);--line:light-dark(#ddd5ea,#342a45);--roxo:#5b2a9e;--roxo2:light-dark(#ede4fa,#2c1f45);--ouro:#c99a1e;--ouro2:light-dark(#fff3cf,#3a2f12);--ok:#1f8a4c;--fora:light-dark(#c9c2d4,#4a425a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,sans-serif;margin:0;overflow-x:clip}
+.topo{background:var(--roxo);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 22px);padding-bottom:0}
+.band{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1180px;margin:0 auto}
+h1{font-size:clamp(30px,5vw,44px);line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:800}
+h1 b{color:#f2c94c;font-weight:800}
+.sub{color:#ddd0f3;margin:6px 0 16px;font-size:15px}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav button{background:transparent;color:#e7dcf8;border:0;padding:12px 16px;font:600 16px/1 "Schibsted Grotesk",system-ui,sans-serif;border-radius:10px 10px 0 0;cursor:pointer;min-height:44px}
+nav button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+main{padding-block:22px 48px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:860px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+h2{font-size:20px;margin:0 0 10px;letter-spacing:-.01em}
+.volante{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px;user-select:none}
+.volante button{aspect-ratio:1;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;font:700 clamp(13px,2.2vw,17px)/1 "Schibsted Grotesk",system-ui,sans-serif;cursor:pointer;font-variant-numeric:tabular-nums;padding:0}
+.volante button.base{background:var(--roxo);border-color:var(--roxo);color:#fff}
+.volante button.fixa{background:var(--ouro);border-color:var(--ouro);color:#1b1428}
+.volante button.ciclo:not(.base):not(.fixa){border-color:var(--ouro);border-style:dashed}
+.legenda{display:flex;gap:14px;flex-wrap:wrap;color:var(--mut);font-size:14px;margin:12px 0 0}
+.legenda i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:5px}
+.acoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:600 15px/1 "Schibsted Grotesk",system-ui,sans-serif;cursor:pointer}
+.btn.pri{background:var(--roxo);color:#fff;border-color:var(--roxo)}
+.btn.ouro{background:var(--ouro);border-color:var(--ouro);color:#1b1428}
+.btn:disabled{opacity:.5;cursor:default}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1.5px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{min-height:52px;border:0;background:var(--card);color:var(--ink);font:600 15px/1.2 "Schibsted Grotesk",system-ui,sans-serif;cursor:pointer;border-left:1.5px solid var(--line)}
+.seg button:first-child{border-left:0}
+.seg button small{display:block;font-weight:400;color:var(--mut);font-size:13px}
+.seg button[aria-pressed=true]{background:var(--roxo2);box-shadow:inset 0 -3px 0 var(--roxo)}
+.linha{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.linha:first-of-type{border-top:0}
+.linha label{font-weight:600}
+.linha small{display:block;color:var(--mut);font-weight:400;font-size:13px}
+.tol{display:flex;gap:4px}
+.tol button{width:44px;height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:700 16px "Schibsted Grotesk",system-ui,sans-serif;cursor:pointer}
+.tol button[aria-pressed=true]{background:var(--roxo);color:#fff;border-color:var(--roxo)}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--roxo)}
+.resumo{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:10px;margin:14px 0}
+.num{background:var(--roxo2);border-radius:12px;padding:12px}
+.num b{display:block;font-size:clamp(20px,2.4vw,26px);letter-spacing:-.02em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.num span{color:var(--mut);font-size:13px}
+.aviso{background:var(--ouro2);border-radius:12px;padding:10px 12px;font-size:14px;margin-top:12px}
+.jogos{max-height:420px;overflow:auto;border:1px solid var(--line);border-radius:12px;margin-top:10px;font-variant-numeric:tabular-nums}
+.jogos div{display:flex;gap:10px;padding:7px 12px;border-top:1px solid var(--line);font-size:15px}
+.jogos div:first-child{border-top:0}
+.jogos em{color:var(--mut);font-style:normal;min-width:4.5em}
+.jogos .h6{background:#c6efce;color:#14361f}.jogos .h5{background:var(--ouro2)}.jogos .h4{background:var(--roxo2)}
+.barra{height:8px;background:var(--roxo2);border-radius:8px;overflow:hidden;margin-top:12px}
+.barra i{display:block;height:100%;width:0;background:var(--roxo);transition:width .3s}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.chips span{min-width:34px;height:34px;display:inline-grid;place-items:center;border-radius:50%;background:var(--roxo2);font-weight:700;font-size:14px;font-variant-numeric:tabular-nums}
+.chips.ouro span{background:var(--ouro);color:#1b1428}
+.painel{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:16px}
+.grupo{padding:12px 0;border-top:1px solid var(--line)}
+.grupo:first-of-type{border-top:0}
+.grupo h3{font-size:16px;margin:0;display:flex;justify-content:space-between;gap:8px}
+.grupo h3 span{color:var(--mut);font-weight:400;font-size:14px;white-space:nowrap}
+.conf{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;max-width:420px}
+.conf input{font:700 20px "Schibsted Grotesk",system-ui,sans-serif;text-align:center;height:52px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);width:100%}
+.mut{color:var(--mut)}
+.rodape{color:var(--mut);font-size:13px;margin-top:26px}
+</style>
+
+<header class="topo band">
+  <div class="in">
+    <h1>MegaSena <b>Premium</b></h1>
+    <p class="sub" id="sub">Versão de teste · Lotérica Nova Tanabi · carregando resultados…</p>
+    <nav role="tablist">
+      <button role="tab" aria-selected="true" data-aba="jogo">Faça seu jogo</button>
+      <button role="tab" aria-selected="false" data-aba="painel">Estatística e dados</button>
+      <button role="tab" aria-selected="false" data-aba="conferir">Conferir</button>
+    </nav>
+  </div>
+</header>
+
+<main class="band"><div class="in">
+  <section id="aba-jogo" class="grid2">
+    <div class="card">
+      <h2>Marque as dezenas</h2>
+      <p class="mut" style="margin:0 0 12px;font-size:14px">Toque uma vez para pôr na base, outra para fixar, outra para tirar.</p>
+      <div class="volante" id="volante"></div>
+      <div class="legenda"><span><i style="background:var(--roxo)"></i>Base (variáveis)</span><span><i style="background:var(--ouro)"></i>Fixa</span><span><i style="border:1.5px dashed var(--ouro)"></i>Falta no ciclo</span></div>
+      <div class="acoes">
+        <button class="btn ouro" id="sugerida">Base sugerida</button>
+        <button class="btn" id="todas">Todas as 60</button>
+        <button class="btn" id="limpar">Limpar</button>
+      </div>
+      <p class="mut" id="contagem" style="margin:12px 0 0;font-size:15px"></p>
+    </div>
+    <div>
+      <div class="card">
+        <h2>Fechamento</h2>
+        <div class="seg" id="tipo">
+          <button data-t="sena" aria-pressed="false">Sena<small>todas as combinações</small></button>
+          <button data-t="quina" aria-pressed="true">Quina<small>garantia de 5</small></button>
+          <button data-t="quadra" aria-pressed="false">Quadra<small>garantia de 4</small></button>
+        </div>
+        <div style="margin-top:6px">
+          <div class="linha"><label for="usarFiltros">Usar os filtros da programação<small>Aplicados depois do fechamento</small></label><input type="checkbox" id="usarFiltros" checked></div>
+          <div class="linha"><label for="linhasAuto">Faixa automática nas linhas e no ciclo<small>Ajusta pelo tamanho de cada linha</small></label><input type="checkbox" id="linhasAuto" checked></div>
+          <div class="linha"><label>Tolerância<small>Quantos filtros cada jogo pode reprovar</small></label><div class="tol" id="tol"><button aria-pressed="true">0</button><button aria-pressed="false">1</button><button aria-pressed="false">2</button><button aria-pressed="false">3</button></div></div>
+        </div>
+        <button class="btn pri" id="gerar" style="width:100%;margin-top:8px;min-height:52px;font-size:17px">Gerar jogos</button>
+        <div class="barra" id="barra" hidden><i></i></div>
+        <p class="mut" id="estado" style="margin:10px 0 0;font-size:14px"></p>
+      </div>
+      <div class="card" id="resultado" style="margin-top:16px" hidden>
+        <h2>Seus jogos</h2>
+        <div class="resumo" id="resumo"></div>
+        <div class="acoes" style="margin-top:0"><button class="btn" id="copiar">Copiar jogos</button><button class="btn" id="irConferir">Conferir estes jogos</button></div>
+        <div class="jogos" id="lista"></div>
+        <p class="aviso">Filtros e fechamentos reduzem a quantidade de jogos. Eles não mudam a chance de cada jogo, que é de 1 em 50.063.860.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="aba-painel" hidden>
+    <div class="painel" id="painel"></div>
+  </section>
+
+  <section id="aba-conferir" hidden>
+    <div class="card">
+      <h2>Conferir os jogos gerados</h2>
+      <p class="mut" style="margin:0 0 12px">Digite as 6 dezenas sorteadas (o último concurso já vem preenchido).</p>
+      <div class="conf" id="conf"></div>
+      <div class="acoes"><button class="btn pri" id="btnConf">Conferir</button></div>
+      <div class="resumo" id="confResumo"></div>
+      <div class="jogos" id="confLista"></div>
+    </div>
+  </section>
+  <p class="rodape" id="rodape">Versão de teste. O app não é oficial da CAIXA.</p>
+</div></main>
+
+<script src="motor.js"></script>
+<script>
+{
+const $ = (s) => document.querySelector(s);
+const p2 = (n) => String(n).padStart(2, '0');
+const fmt = (n) => n.toLocaleString('pt-BR');
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+let D = null, hist = [], motorTxt = '', estado = new Array(61).fill(0), tipo = 'quina', tol = 0, gerados = [], worker = null, ciclo = [];
+
+// abas
+document.querySelectorAll('nav button').forEach((b) => b.onclick = () => abrir(b.dataset.aba));
+function abrir(a) {
+  document.querySelectorAll('nav button').forEach((b) => b.setAttribute('aria-selected', b.dataset.aba === a));
+  ['jogo', 'painel', 'conferir'].forEach((x) => $('#aba-' + x).hidden = x !== a);
+}
+
+// volante 6 x 10
+$('#volante').innerHTML = Array.from({ length: 60 }, (_, i) => `<button data-n="${i + 1}" aria-label="dezena ${i + 1}">${p2(i + 1)}</button>`).join('');
+$('#volante').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; const n = +b.dataset.n; estado[n] = (estado[n] + 1) % 3; pinta(); };
+function pinta() {
+  document.querySelectorAll('#volante button').forEach((b) => { const n = +b.dataset.n; b.className = (estado[n] === 1 ? 'base' : estado[n] === 2 ? 'fixa' : '') + (ciclo.includes(n) ? ' ciclo' : ''); });
+  const v = estado.filter((x) => x === 1).length, f = estado.filter((x) => x === 2).length, k = 6 - f;
+  const comb = k >= 0 && v >= k ? Motor.Cnk(v, k) : 0;
+  $('#contagem').textContent = `${v} variáveis + ${f} fixas · fechamento sena: ${fmt(comb)} jogos`;
+}
+$('#limpar').onclick = () => { estado.fill(0); pinta(); };
+$('#todas').onclick = () => { for (let n = 1; n <= 60; n++) if (estado[n] !== 2) estado[n] = 1; pinta(); };
+$('#sugerida').onclick = () => {
+  // método do Antonio: saíram nos últimos 10, sem a linha zero (4 vezes ou mais)
+  const base = ['L1', 'L2', 'L3'].flatMap((d) => Motor.dezenasDinamicas(d, hist));
+  estado.fill(0); base.forEach((n) => estado[n] = 1); pinta();
+};
+
+// opções
+$('#tipo').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; tipo = b.dataset.t; $('#tipo').querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', x === b)); };
+$('#tol').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; tol = +b.textContent; $('#tol').querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', x === b)); };
+
+// geração num worker (não trava a tela); sem worker, roda direto
+function criarWorker() {
+  try {
+    const cod = motorTxt + `\nself.onmessage=(e)=>{try{const r=Motor.gerar(e.data.clg,e.data.hist,e.data.base,e.data.p);self.postMessage({ok:true,r})}catch(err){self.postMessage({ok:false,erro:String(err.message||err)})}};`;
+    return new Worker(URL.createObjectURL(new Blob([cod], { type: 'text/javascript' })));
+  } catch { return null; }
+}
+$('#gerar').onclick = () => {
+  const fixas = [], vars = [];
+  for (let n = 1; n <= 60; n++) { if (estado[n] === 1) vars.push(n); if (estado[n] === 2) fixas.push(n); }
+  const k = 6 - fixas.length;
+  if (k < 0) return msg('No máximo 6 fixas.');
+  if (vars.length < k) return msg(`Marque pelo menos ${k} dezenas na base.`);
+  if (tipo === 'quadra' && vars.length > 42) return msg('Na versão de teste a quadra vai até 42 dezenas variáveis.');
+  if (tipo === 'quina' && vars.length > 46) return msg('Na versão de teste a quina vai até 46 dezenas variáveis.');
+  if (tipo === 'sena' && !$('#usarFiltros').checked && Motor.Cnk(vars.length, k) > 2e6) return msg('Sena sem filtros com tantas dezenas passa de 2 milhões de jogos. Ligue os filtros ou use menos dezenas.');
+  const p = { fixas, variaveis: vars, tipo, tolerancia: tol, usarFiltros: $('#usarFiltros').checked, linhasAuto: $('#linhasAuto').checked, desligados: [], limite: 20000 };
+  const demora = (tipo !== 'sena' && vars.length >= 36) || (tipo === 'sena' && vars.length >= 40);
+  msg(demora ? 'Calculando… fechamentos grandes levam até 1 a 2 minutos no celular.' : 'Calculando…');
+  $('#gerar').disabled = true; $('#barra').hidden = false; animar();
+  const t0 = performance.now();
+  const fim = (r) => { $('#gerar').disabled = false; $('#barra').hidden = true; parar(); if (!r.ok) return msg('Erro: ' + r.erro); mostrar(r.r, p, (performance.now() - t0) / 1000); };
+  worker = worker || criarWorker();
+  if (worker) { worker.onmessage = (e) => fim(e.data); worker.onerror = () => { worker = null; direto(); }; worker.postMessage({ clg: D.clg, hist, base: D.base, p }); }
+  else direto();
+  function direto() { setTimeout(() => { try { fim({ ok: true, r: Motor.gerar(D.clg, hist, D.base, p) }); } catch (err) { fim({ ok: false, erro: err.message }); } }, 30); }
+};
+let tm = null;
+function animar() { let x = 0; const i = $('#barra i'); tm = setInterval(() => { x = Math.min(95, x + (95 - x) * 0.04); i.style.width = x + '%'; }, 250); }
+function parar() { clearInterval(tm); $('#barra i').style.width = '0'; }
+function msg(t) { $('#estado').textContent = t; }
+
+function mostrar(r, p, seg) {
+  gerados = r.jogos;
+  msg(`Pronto em ${seg.toLocaleString('pt-BR', { maximumFractionDigits: 1 })} s.`);
+  $('#resultado').hidden = false;
+  const nomes = { sena: 'Sena', quina: 'Quina', quadra: 'Quadra' };
+  $('#resumo').innerHTML = [
+    [fmt(r.fechamento), `fechamento ${nomes[p.tipo]} (garantia ${r.garantia})`],
+    [fmt(r.total), p.usarFiltros ? `aprovados nos filtros${p.tolerancia ? ' (tolerância ' + p.tolerancia + ')' : ''}` : 'jogos (sem filtros)'],
+    [`R$ ${(r.total * 6).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`, 'custo a R$ 6,00 por jogo'],
+  ].map(([a, b]) => `<div class="num"><b>${a}</b><span>${b}</span></div>`).join('');
+  listar($('#lista'), gerados.slice(0, 2000).map((j, i) => ({ j, i })));
+  if (r.total > gerados.length) $('#lista').insertAdjacentHTML('beforeend', `<div class="mut">Mostrando ${fmt(gerados.length)} de ${fmt(r.total)}.</div>`);
+  else if (gerados.length > 2000) $('#lista').insertAdjacentHTML('beforeend', `<div class="mut">Mostrando 2.000 de ${fmt(gerados.length)} na tela; o botão Copiar leva todos.</div>`);
+}
+function listar(el, itens, real) {
+  el.innerHTML = itens.map(({ j, i }) => {
+    const h = real ? j.filter((d) => real.includes(d)).length : 0;
+    return `<div class="${h >= 4 ? 'h' + h : ''}"><em>Jogo ${i + 1}</em>${j.map(p2).join(' ')}${real ? `<span style="margin-left:auto" class="mut">${h} acertos</span>` : ''}</div>`;
+  }).join('');
+}
+$('#copiar').onclick = async () => {
+  try { await navigator.clipboard.writeText(gerados.map((j) => j.map(p2).join(' ')).join('\n')); $('#copiar').textContent = 'Copiado!'; }
+  catch { $('#copiar').textContent = 'Não foi possível copiar'; }
+  setTimeout(() => $('#copiar').textContent = 'Copiar jogos', 2000);
+};
+$('#irConferir').onclick = () => abrir('conferir');
+
+// conferir
+$('#conf').innerHTML = Array.from({ length: 6 }, (_, i) => `<input id="c${i}" inputmode="numeric" maxlength="2" aria-label="dezena ${i + 1}">`).join('');
+$('#btnConf').onclick = () => {
+  const real = [...document.querySelectorAll('#conf input')].map((x) => +x.value).filter((n) => n >= 1 && n <= 60);
+  if (new Set(real).size !== 6) { $('#confResumo').innerHTML = '<p class="mut">Digite 6 dezenas diferentes, de 1 a 60.</p>'; return; }
+  if (!gerados.length) { $('#confResumo').innerHTML = '<p class="mut">Gere os jogos primeiro, na aba Faça seu jogo.</p>'; return; }
+  const c = [0, 0, 0, 0, 0, 0, 0];
+  const it = gerados.map((j, i) => { const h = j.filter((d) => real.includes(d)).length; c[h]++; return { j, i, h }; });
+  $('#confResumo').innerHTML = [[c[6], 'senas'], [c[5], 'quinas'], [c[4], 'quadras'], [gerados.length, 'jogos conferidos']].map(([a, b]) => `<div class="num"><b>${fmt(a)}</b><span>${b}</span></div>`).join('');
+  listar($('#confLista'), it.sort((a, b) => b.h - a.h).slice(0, 500), real);
+};
+
+// painel
+function painel() {
+  const n = hist.length, ult = D.resultados[n - 1];
+  const g = (d) => Motor.dezenasDinamicas(d, hist);
+  const chips = (ns, ouro) => `<div class="chips${ouro ? ' ouro' : ''}">${ns.length ? ns.map((x) => `<span>${p2(x)}</span>`).join('') : '<span class="mut" style="background:none">nenhuma</span>'}</div>`;
+  const auto = (ns) => `faixa 0–${Motor.maxPorTamanho(ns.length, 0.975)}`;
+  const linhas = [['L0', 'Linha zero', '4 vezes ou mais nos últimos 10 · descarte'], ['L1', 'L01', '3 vezes nos últimos 10'], ['L2', 'L02', '2 vezes'], ['L3', 'L03', '1 vez'], ['L4', 'L04', 'não saíram nos últimos 10']];
+  const grupos = (arr) => arr.map(([d, nome, desc, ouro]) => { const ns = g(d); return `<div class="grupo"><h3>${nome} · ${ns.length} dezenas<span>${d === 'L0' ? desc : auto(ns)}</span></h3>${d !== 'L0' ? `<div class="mut" style="font-size:14px">${desc}</div>` : ''}${chips(ns, ouro)}</div>`; }).join('');
+  $('#painel').innerHTML = `
+    <div class="card"><h2>Concurso ${ult[0]} · ${esc(ult[1])}</h2>${chips(ult[2], true)}<p class="mut" style="margin:12px 0 0">Próximo: concurso ${ult[0] + 1}. Os grupos abaixo já estão calculados para ele.</p>
+      ${grupos([['CICLO', 'Ciclo', 'ainda não saíram no ciclo atual'], ['MEDIA0', 'Média zero', 'exatamente 10 vezes nos últimos 100']])}</div>
+    <div class="card"><h2>Linhas (últimos 10 concursos)</h2>${grupos(linhas)}</div>
+    <div class="card"><h2>Mais e menos sorteadas (últimos 60)</h2>${grupos([['TOP60', 'Top 60', 'as 10 mais fortes'], ['DOW60', 'Dow 60', 'as 10 mais fracas']])}</div>`;
+}
+
+// carga
+Promise.all([fetch('dados.json').then((r) => r.json()), fetch('motor.js').then((r) => r.text())]).then(([dados, mt]) => {
+  D = dados; motorTxt = mt; hist = D.resultados.map((r) => r[2]);
+  ciclo = Motor.dezenasDinamicas('CICLO', hist);
+  const u = D.resultados[hist.length - 1];
+  $('#sub').textContent = `Versão de teste · Lotérica Nova Tanabi · resultados até o concurso ${u[0]} (${u[1]})`;
+  u[2].forEach((d, i) => $('#c' + i).value = p2(d));
+  $('#sugerida').click(); painel();
+}).catch((e) => { $('#sub').textContent = 'Não foi possível carregar os dados: ' + e.message; });
+}
+</script>
