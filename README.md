@@ -25,6 +25,18 @@ node src/jobs/estudo.ts 500 0.95 # backtest dos últimos 500 concursos e faixas 
 cd .. && python3 planilha/gerar_planilha.py
 ```
 
+## Fechamentos
+
+| Tipo | Garantia (se as 6 sorteadas estiverem nas dezenas escolhidas) | Como é feito |
+| --- | --- | --- |
+| Sena | 6 acertos | todas as combinações (gerador filtra no caminho) |
+| Quina | 5 acertos | matriz reduzida (guloso até ~26 dezenas, versão rápida acima) |
+| Quadra | 4 acertos | matriz reduzida |
+
+Com fixas, a matriz cobre só as variáveis (jogos de 6 − fixas, garantia − fixas). As matrizes dependem só da quantidade de dezenas e ficam em cache (`npm run matrizes` pré-calcula de 20 a 50 dezenas). Depois do fechamento entram os filtros (`src/engine/bolao.ts`).
+
+Exemplo (concurso 3094, base = saíram nos últimos 10 sem a linha zero, 39 dezenas): quina 55.369 jogos → 3.288 com os filtros; quadra 2.425 → 151.
+
 ## Filtros automáticos (conferidos contra os .clg do COLOGA)
 
 | Filtro | Regra |

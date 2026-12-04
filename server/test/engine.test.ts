@@ -92,3 +92,31 @@ test('faixa automática das linhas pelo tamanho (97,5%)', () => {
   const l = (nome: string) => f.find((x) => x.name === nome)!;
   for (const nome of ['L01', 'L02', 'L03', 'L04', 'CICLO']) assert.equal(l(nome).max, maxPorTamanho(l(nome).nums!.length, 0.975));
 });
+
+import { matrizCobertura, matrizRapida, confereCobertura, fechar } from '../src/engine/fechamento.ts';
+import { montarBolao } from '../src/engine/bolao.ts';
+
+test('fechamentos quina e quadra garantem o prometido', () => {
+  for (const [v, t] of [[10, 5], [14, 5], [12, 4], [16, 4]] as const) {
+    assert.ok(confereCobertura(matrizCobertura(v, 6, t), v, 6, t), `guloso ${v}/${t}`);
+    assert.ok(confereCobertura(matrizRapida(v, 6, t), v, 6, t), `rápido ${v}/${t}`);
+  }
+});
+
+test('fechamento com fixas: toda sena possível dentro das dezenas leva à garantia', () => {
+  const fixas = [7, 33], vars = [1, 4, 9, 12, 18, 21, 25, 40, 44, 51, 58];
+  const jogos = fechar('quina', fixas, vars);
+  assert.ok(jogos.every((j) => fixas.every((f) => j.includes(f)) && j.length === 6));
+  // todas as combinações de 4 variáveis + as 2 fixas precisam de um jogo com 5 acertos
+  const todas = run(SEM_FILTROS, 0, fixas, vars).jogos;
+  for (const s of todas) assert.ok(jogos.some((j) => j.filter((d) => s.includes(d)).length >= 5), s.join(' '));
+});
+
+test('bolão: fechamento e depois filtros', () => {
+  const H = R.slice(0, 3071), f = parseClg(clg2025), C = compile(f, H);
+  const vars = ['L1', 'L2', 'L3'].flatMap((d) => dezenasDinamicas(d as any, H)).slice(0, 18);
+  const sena = montarBolao({ fixas: [], variaveis: vars, tipo: 'sena' }, C);
+  const quina = montarBolao({ fixas: [], variaveis: vars, tipo: 'quina' }, C);
+  assert.equal(sena.fechamento, Cnk(18, 6));
+  assert.ok(quina.fechamento < sena.fechamento && quina.total <= quina.fechamento);
+});
