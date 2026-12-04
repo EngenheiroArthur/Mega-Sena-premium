@@ -13,3 +13,25 @@ App de estudos e geração de jogos da Mega-Sena da Lotérica Nova Tanabi, na me
 - Nunca prometer ganho. Filtros reduzem jogos, não mudam a chance de cada jogo (1 em 50.063.860).
 - A lógica dos filtros fica no servidor; o assinante vê só o nome codificado e a margem de cobertura.
 - Sem marca "Mega-Sena"/"CAIXA" no nome ou ícone; o app não é oficial.
+| `planilha/` | Gerador da planilha de estudo (Cálculo Acerto, filtros, backtest, resultados, dezenas). |
+
+## Como rodar
+
+```
+cd server
+npm install
+npm test                         # 9 testes, incluindo os 4.520 jogos da Mega da Virada do COLOGA
+node src/jobs/estudo.ts 500 0.95 # backtest dos últimos 500 concursos e faixas sugeridas (≈7 min)
+cd .. && python3 planilha/gerar_planilha.py
+```
+
+## Filtros automáticos (conferidos contra os .clg do COLOGA)
+
+| Filtro | Regra |
+| --- | --- |
+| ÚLTIMO CONCURSO | dezenas do concurso anterior |
+| L01, L02, L03, L04 | saíram exatamente 3, 2, 1 e 0 vezes nos últimos 10 concursos |
+| MÉDIA ZERO | saíram exatamente 10 vezes nos últimos 100 (a média) |
+| CICLO | ainda não saíram no ciclo atual |
+| TOP 60 / DOW 60 | 10 mais e 10 menos sorteadas nos últimos 60 (empate: dezena menor no TOP, maior no DOW) |
+| ACERTO 0 a 6 | faixa da base (`data/acertos-base.json`, planilha "Calculo acerto mega") escalada para o concurso alvo |
