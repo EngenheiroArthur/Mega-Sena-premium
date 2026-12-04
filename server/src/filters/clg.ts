@@ -5,7 +5,7 @@ import { indexar, type Compiled, type HistIdx } from '../engine/generate.ts';
 export type Kind = 'grp' | 'ult' | 'ac' | 'csn' | 'amp' | 'soma' | 'seq' | 'other';
 
 /** Grupos que mudam a cada concurso, recalculados a partir do histórico. */
-export type Dinamico = 'L1' | 'L2' | 'L3' | 'L4' | 'MEDIA0' | 'CICLO' | 'TOP60' | 'DOW60';
+export type Dinamico = 'L0' | 'L1' | 'L2' | 'L3' | 'L4' | 'MEDIA0' | 'CICLO' | 'TOP60' | 'DOW60';
 
 export interface Filter {
   name: string;
@@ -26,6 +26,7 @@ export interface Filter {
 
 export function dinamicoDe(name: string): Dinamico | undefined {
   const n = name.toUpperCase().replace(/\s+/g, ' ').trim();
+  if (/^L0?0$/.test(n)) return 'L0';
   const l = n.match(/^L0?([1-4])$/);
   if (l) return ('L' + l[1]) as Dinamico;
   if (/^M[ÉE]DIA ZERO/.test(n)) return 'MEDIA0';
@@ -100,12 +101,13 @@ export function faltamNoCiclo(hist: ReadonlyArray<readonly number[]>): number[] 
 /**
  * Dezenas de um grupo dinâmico, calculadas com o histórico até o concurso de referência.
  * Regras conferidas contra os .clg do COLOGA (concursos 2809 e 3071):
- * L1..L4 = vezes nos últimos 10 (exatamente 3, 2, 1, 0); MÉDIA ZERO = exatamente 10 vezes nos últimos 100;
+ * L1..L4 = vezes nos últimos 10 (exatamente 3, 2, 1, 0); L00 (linha zero, opcional) = 4 ou mais, as dezenas "ruins"; MÉDIA ZERO = exatamente 10 vezes nos últimos 100;
  * CICLO = faltam sair no ciclo; TOP/DOW 60 = 10 mais e 10 menos sorteadas nos últimos 60 (o COLOGA desempata pela dezena; aqui o desempate é matemático).
  * (No mega 2025.clg o TOP/DOW 60 estava parado desde o concurso ~2953; os demais conferem com o 3071.)
  */
 export function dezenasDinamicas(din: Dinamico, hist: ReadonlyArray<readonly number[]>): number[] {
   switch (din) {
+    case 'L0': { const f = freq(hist, 10); return ALL.filter((d) => f[d] >= 4); }
     case 'L1': { const f = freq(hist, 10); return ALL.filter((d) => f[d] === 3); }
     case 'L2': { const f = freq(hist, 10); return ALL.filter((d) => f[d] === 2); }
     case 'L3': { const f = freq(hist, 10); return ALL.filter((d) => f[d] === 1); }

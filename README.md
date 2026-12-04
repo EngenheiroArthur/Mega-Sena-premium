@@ -30,7 +30,8 @@ cd .. && python3 planilha/gerar_planilha.py
 | Filtro | Regra |
 | --- | --- |
 | ÚLTIMO CONCURSO | dezenas do concurso anterior |
-| L01, L02, L03, L04 | saíram exatamente 3, 2, 1 e 0 vezes nos últimos 10 concursos |
+| L01, L02, L03, L04 | saíram exatamente 3, 2, 1 e 0 vezes nos últimos 10 concursos (método da folha do Antonio) |
+| L00 (opcional) | linha zero: saíram 4 ou mais vezes nos últimos 10, raramente voltam |
 | MÉDIA ZERO | saíram exatamente 10 vezes nos últimos 100 (a média) |
 | CICLO | ainda não saíram no ciclo atual |
 | TOP 60 / DOW 60 | 10 mais e 10 menos sorteadas nos últimos 60 (empate: vezes nos últimos 100, depois atraso, depois dezena). Recalculados a cada sorteio |

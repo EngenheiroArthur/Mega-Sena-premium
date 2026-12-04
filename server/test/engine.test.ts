@@ -77,3 +77,11 @@ test('backtest roda e concorda com o gerador', () => {
   assert.equal(b.concursos, 50);
   assert.equal(b.porFalhas.reduce((a, c) => a + c, 0), 50);
 });
+
+test('L00 a L04 dividem as 60 dezenas pelas vezes nos últimos 10', () => {
+  for (const n of [2809, 3071, R.length]) {
+    const H = R.slice(0, n), linhas = (['L0', 'L1', 'L2', 'L3', 'L4'] as const).map((d) => dezenasDinamicas(d, H));
+    assert.equal(linhas.flat().length, 60);
+    assert.equal(new Set(linhas.flat()).size, 60);
+  }
+});
