@@ -101,7 +101,7 @@ export function faltamNoCiclo(hist: ReadonlyArray<readonly number[]>): number[] 
  * Dezenas de um grupo dinâmico, calculadas com o histórico até o concurso de referência.
  * Regras conferidas contra os .clg do COLOGA (concursos 2809 e 3071):
  * L1..L4 = vezes nos últimos 10 (exatamente 3, 2, 1, 0); MÉDIA ZERO = exatamente 10 vezes nos últimos 100;
- * CICLO = faltam sair no ciclo; TOP/DOW 60 = 10 mais e 10 menos sorteadas nos últimos 60.
+ * CICLO = faltam sair no ciclo; TOP/DOW 60 = 10 mais e 10 menos sorteadas nos últimos 60 (o COLOGA desempata pela dezena; aqui o desempate é matemático).
  * (No mega 2025.clg o TOP/DOW 60 estava parado desde o concurso ~2953; os demais conferem com o 3071.)
  */
 export function dezenasDinamicas(din: Dinamico, hist: ReadonlyArray<readonly number[]>): number[] {
@@ -113,8 +113,10 @@ export function dezenasDinamicas(din: Dinamico, hist: ReadonlyArray<readonly num
     case 'MEDIA0': { const f = freq(hist, 100); return ALL.filter((d) => f[d] === 10); }
     case 'CICLO': return faltamNoCiclo(hist);
     case 'TOP60': case 'DOW60': {
-      // uma lista só, da mais para a menos sorteada (empate: dezena menor antes); TOP = 10 primeiras, DOW = 10 últimas
-      const f = freq(hist, 60), ord = [...ALL].sort((x, y) => f[y] - f[x] || x - y);
+      // ranking da mais forte para a mais fraca nos últimos 60; TOP = 10 primeiras, DOW = 10 últimas.
+      // Desempate (decidido com o Antonio): 1º vezes nos últimos 100, 2º atraso (a que saiu mais recente é mais forte), 3º dezena menor.
+      const f = freq(hist, 60), f100 = freq(hist, 100), a = atraso(hist);
+      const ord = [...ALL].sort((x, y) => f[y] - f[x] || f100[y] - f100[x] || a[x] - a[y] || x - y);
       return (din === 'TOP60' ? ord.slice(0, 10) : ord.slice(-10)).sort((x, y) => x - y);
     }
   }

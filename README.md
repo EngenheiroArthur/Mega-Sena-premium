@@ -33,5 +33,5 @@ cd .. && python3 planilha/gerar_planilha.py
 | L01, L02, L03, L04 | saíram exatamente 3, 2, 1 e 0 vezes nos últimos 10 concursos |
 | MÉDIA ZERO | saíram exatamente 10 vezes nos últimos 100 (a média) |
 | CICLO | ainda não saíram no ciclo atual |
-| TOP 60 / DOW 60 | 10 mais e 10 menos sorteadas nos últimos 60 (empate: dezena menor no TOP, maior no DOW) |
+| TOP 60 / DOW 60 | 10 mais e 10 menos sorteadas nos últimos 60 (empate: vezes nos últimos 100, depois atraso, depois dezena). Recalculados a cada sorteio |
 | ACERTO 0 a 6 | faixa da base (`data/acertos-base.json`, planilha "Calculo acerto mega") escalada para o concurso alvo |

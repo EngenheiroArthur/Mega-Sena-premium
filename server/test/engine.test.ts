@@ -41,7 +41,12 @@ test('gerador sem filtros percorre todas as combinações', () => {
 test('grupos automáticos reproduzem o .clg do COLOGA da Mega da Virada (concurso 2809)', () => {
   const orig = parseClg(clgVirada), f = parseClg(clgVirada);
   autoUpdate(f, R.slice(0, 2809), base);
-  for (let i = 0; i < f.length; i++) assert.deepEqual([f[i].nums, f[i].min, f[i].max], [orig[i].nums, orig[i].min, orig[i].max], f[i].name);
+  const H = R.slice(0, 2809), v60 = (ns: number[]) => ns.map((d) => H.slice(-60).filter((s) => s.includes(d)).length).sort((a, b) => a - b);
+  for (let i = 0; i < f.length; i++) {
+    // TOP/DOW 60: o desempate é nosso (vezes nos últimos 100, depois atraso); confere que o ranking por frequência é o mesmo
+    if (f[i].din === 'TOP60' || f[i].din === 'DOW60') { assert.deepEqual(v60(f[i].nums!), v60(orig[i].nums!), f[i].name); continue; }
+    assert.deepEqual([f[i].nums, f[i].min, f[i].max], [orig[i].nums, orig[i].min, orig[i].max], f[i].name);
+  }
 });
 
 test('grupos automáticos reproduzem o mega 2025.clg (concurso 3071), TOP/DOW 60 do concurso 2954', () => {
@@ -51,8 +56,9 @@ test('grupos automáticos reproduzem o mega 2025.clg (concurso 3071), TOP/DOW 60
     if (f[i].din === 'TOP60' || f[i].din === 'DOW60') continue;
     assert.deepEqual([f[i].nums, f[i].min, f[i].max], [orig[i].nums, orig[i].min, orig[i].max], f[i].name);
   }
-  assert.deepEqual(dezenasDinamicas('TOP60', R.slice(0, 2954)), orig.find((x) => x.din === 'TOP60')!.nums);
-  assert.deepEqual(dezenasDinamicas('DOW60', R.slice(0, 2954)), orig.find((x) => x.din === 'DOW60')!.nums);
+  // mesmo ranking por frequência que o COLOGA no concurso 2954 (empates resolvidos pelo nosso desempate)
+  const H = R.slice(0, 2954), v60 = (ns: number[]) => ns.map((d) => H.slice(-60).filter((s) => s.includes(d)).length).sort((a, b) => a - b);
+  for (const din of ['TOP60', 'DOW60'] as const) assert.deepEqual(v60(dezenasDinamicas(din, H)), v60(orig.find((x) => x.din === din)!.nums!), din);
 });
 
 test('os 4.520 jogos da Mega da Virada gerados no COLOGA passam em todos os filtros do motor', () => {
