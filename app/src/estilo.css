@@ -349,3 +349,14 @@ html{background:var(--bg)}
   .volante-grid .dz .tags .tag{font-size:7.5px;padding:0 2px;border-radius:3px;line-height:1.3}
   .tags-legenda .so-celular{display:inline;font-size:12px;color:var(--mut)}
 }
+/* dezena selecionada no painel de estatística: hachurada e escurecida, bem diferente das outras */
+.volante-grid .dz>*{position:relative;z-index:1}
+.volante-grid .dz .tags{position:absolute;z-index:2}
+.volante-grid .dz.sel{outline:3px solid var(--g);outline-offset:1px}
+.volante-grid .dz.sel::before{content:'';position:absolute;inset:0;border-radius:inherit;z-index:0;pointer-events:none;
+  background:repeating-linear-gradient(135deg,rgba(0,0,0,.62) 0 5px,rgba(0,0,0,.32) 5px 10px)}
+.volante-grid .dz.sel strong,.volante-grid .dz.sel .pct{color:var(--g)}
+.volante-grid .dz.sel small{color:#fff}
+/* contador de selecionadas, ao lado da legenda das letras */
+.tags-legenda .sel-conta{font-weight:800;color:var(--g)}
+.sel-amostra{display:inline-block;width:18px;height:18px;border-radius:5px;border:2px solid var(--g);background:repeating-linear-gradient(135deg,rgba(0,0,0,.55) 0 4px,rgba(255,255,255,.12) 4px 8px),var(--card)}
