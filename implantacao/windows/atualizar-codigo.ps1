@@ -32,6 +32,8 @@ Start-Process -WindowStyle Hidden -FilePath node -ArgumentList "`"$R\servidor\sr
 Start-Sleep -Seconds 12
 # matrizes de quina e quadra grandes: calcula em segundo plano (só as que faltam; guarda em dados\matrizes)
 if (-not (Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -match 'MegaSenaPremium' -and $_.CommandLine -match 'jobs\\matrizes.ts' })) {
-  Start-Process -WindowStyle Hidden -FilePath node -ArgumentList "`"$R\servidor\src\jobs\matrizes.ts`" `"$R\dados\matrizes`"" -WorkingDirectory "$R\servidor" -RedirectStandardOutput "$R\logs\matrizes.log" -RedirectStandardError "$R\logs\matrizes-erros.log"
+  # prioridade baixa: as contas longas não podem deixar os servidores (Mega e Lotofácil) lentos
+  $m = Start-Process -PassThru -WindowStyle Hidden -FilePath node -ArgumentList "`"$R\servidor\src\jobs\matrizes.ts`" `"$R\dados\matrizes`"" -WorkingDirectory "$R\servidor" -RedirectStandardOutput "$R\logs\matrizes.log" -RedirectStandardError "$R\logs\matrizes-erros.log"
+  try { $m.PriorityClass = 'BelowNormal' } catch { }
 }
 Write-Output (Invoke-WebRequest -UseBasicParsing "http://127.0.0.1:$($cfg.porta)/v1/saude").Content

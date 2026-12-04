@@ -37,4 +37,7 @@ Register-ScheduledTask -TaskName 'MegaSenaPremium - Atualizar resultados' -Actio
 
 $a3 = New-ScheduledTaskAction -Execute $ps -Argument "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$R\backup.ps1`""
 Register-ScheduledTask -TaskName 'MegaSenaPremium - Backup' -Action $a3 -Trigger (New-ScheduledTaskTrigger -Daily -At '10:00') -Settings (New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable) -Force | Out-Null
+$a4 = New-ScheduledTaskAction -Execute $ps -Argument "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$R\vigiar.ps1`""
+$t4 = New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(5) -RepetitionInterval (New-TimeSpan -Minutes 10)
+Register-ScheduledTask -TaskName 'MegaSenaPremium - Vigiar servidor' -Action $a4 -Trigger $t4 -Settings (New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable -MultipleInstances IgnoreNew) -Force | Out-Null
 Write-Output 'Instalado em C:\MegaSenaPremium. Crie dados\convites.json e rode iniciar.ps1.'

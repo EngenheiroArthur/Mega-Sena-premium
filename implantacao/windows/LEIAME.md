@@ -9,3 +9,7 @@ Mesmo esquema do app da Lotofácil: o servidor roda num computador no Brasil (a 
 - Reinicia sozinho quando o usuário entra no Windows; o link muda a cada reinício.
 - Resultados e prêmios: terça, quinta e sábado às 21h30, 22h30 e 23h30, e todo dia às 9h (só aceita o concurso quando a CAIXA e a segunda fonte batem).
 - Registros em `C:\MegaSenaPremium\logs`.
+
+## Convivência com o app da Lotofácil
+
+Os dois rodam no mesmo computador sem se tocar: pastas, portas, tarefas agendadas e links separados. Cada script só para os processos cuja linha de comando tem a própria pasta (`MegaSenaPremium` ou `NovaTanabiPremium`). A tarefa "MegaSenaPremium - Vigiar servidor" confere a cada 10 minutos se o servidor da Mega responde e, se não, liga de novo. As contas longas de matrizes rodam com prioridade baixa.
