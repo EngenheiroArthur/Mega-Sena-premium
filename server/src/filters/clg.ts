@@ -1,5 +1,5 @@
 // Leitura e escrita do formato de filtros .clg (COLOGA, modalidade Mega-Sena) e compilação para o gerador.
-import { toMask, inter, stats, csnOf } from '../engine/bits.ts';
+import { toMask, inter, stats, csnOf, Cnk } from '../engine/bits.ts';
 import { indexar, type Compiled, type HistIdx } from '../engine/generate.ts';
 
 export type Kind = 'grp' | 'ult' | 'ac' | 'csn' | 'amp' | 'soma' | 'seq' | 'other';
@@ -129,11 +129,27 @@ export function dezenasDinamicas(din: Dinamico, hist: ReadonlyArray<readonly num
  * ÚLTIMO CONCURSO recebe as dezenas do concurso de referência, grupos dinâmicos são recalculados
  * e ACERTO é escalado pela base (mesma conta da planilha "Cálculo acerto").
  */
-export function autoUpdate(filters: Filter[], hist: ReadonlyArray<readonly number[]>, base: AcertosBase): void {
+export interface AutoOpcoes {
+  /** faixa automática das linhas L01–L04 pela chance de cada quantidade (ex.: 0.975); sem: mantém a faixa do .clg */
+  linhasAuto?: number;
+}
+
+/** Chance de k das 6 sorteadas caírem num grupo de n dezenas (hipergeométrica). */
+export const chanceNoGrupo = (n: number, k: number): number => (Cnk(n, k) * Cnk(60 - n, 6 - k)) / Cnk(60, 6);
+
+/** Máximo da faixa 0..m que cobre pelo menos `alvo` dos sorteios num grupo de n dezenas. */
+export function maxPorTamanho(n: number, alvo: number): number {
+  let s = 0;
+  for (let m = 0; m <= 6; m++) { s += chanceNoGrupo(n, m); if (s >= alvo - 1e-12) return m; }
+  return 6;
+}
+
+export function autoUpdate(filters: Filter[], hist: ReadonlyArray<readonly number[]>, base: AcertosBase, opt: AutoOpcoes = {}): void {
   const alvo = hist.length + 1;
   for (const f of filters) {
     if (f.kind === 'ult') f.nums = [...hist[hist.length - 1]];
     if (f.kind === 'grp' && f.din) f.nums = dezenasDinamicas(f.din, hist);
+    if (opt.linhasAuto && f.kind === 'grp' && f.din && /^L[1-4]$/.test(f.din)) { f.min = 0; f.max = maxPorTamanho(f.nums!.length, opt.linhasAuto); }
     if (f.kind === 'ac') {
       const b = base.rows.find((x) => x[0] === f.k);
       if (b) { f.min = Math.round((b[1] / base.ref) * alvo); f.max = Math.round((b[2] / base.ref) * alvo); }

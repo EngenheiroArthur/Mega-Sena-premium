@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { csnOf, stats, toMask, toNums, TOTAL, Cnk } from '../src/engine/bits.ts';
 import { run, falhas, contarAcertos, indexar, SEM_FILTROS } from '../src/engine/generate.ts';
-import { parseClg, autoUpdate, compile, toClg, dezenasDinamicas } from '../src/filters/clg.ts';
+import { parseClg, autoUpdate, compile, toClg, dezenasDinamicas, maxPorTamanho } from '../src/filters/clg.ts';
 import { backtest } from '../src/studies/backtest.ts';
 
 const url = (p: string) => new URL(p, import.meta.url);
@@ -84,4 +84,11 @@ test('L00 a L04 dividem as 60 dezenas pelas vezes nos últimos 10', () => {
     assert.equal(linhas.flat().length, 60);
     assert.equal(new Set(linhas.flat()).size, 60);
   }
+});
+
+test('faixa automática das linhas pelo tamanho (97,5%)', () => {
+  assert.deepEqual([1, 3, 4, 7, 8, 14, 15, 22, 23, 33].map((n) => maxPorTamanho(n, 0.975)), [1, 1, 2, 2, 3, 3, 4, 4, 5, 5]);
+  const f = parseClg(clg2025); autoUpdate(f, R, base, { linhasAuto: 0.975 });
+  const l = (nome: string) => f.find((x) => x.name === nome)!;
+  for (const nome of ['L01', 'L02', 'L03', 'L04']) assert.equal(l(nome).max, maxPorTamanho(l(nome).nums!.length, 0.975));
 });

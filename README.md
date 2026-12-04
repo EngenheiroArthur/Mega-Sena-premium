@@ -31,6 +31,7 @@ cd .. && python3 planilha/gerar_planilha.py
 | --- | --- |
 | ÚLTIMO CONCURSO | dezenas do concurso anterior |
 | L01, L02, L03, L04 | saíram exatamente 3, 2, 1 e 0 vezes nos últimos 10 concursos (método da folha do Antonio) |
+| Faixa automática das linhas (opcional) | `autoUpdate(..., { linhasAuto: 0.975 })`: 1–3 dezenas 0–1, 4–7 0–2, 8–14 0–3, 15–22 0–4, 23–33 0–5 (chance de cada quantidade, hipergeométrica) |
 | L00 (opcional) | linha zero: saíram 4 ou mais vezes nos últimos 10, raramente voltam |
 | MÉDIA ZERO | saíram exatamente 10 vezes nos últimos 100 (a média) |
 | CICLO | ainda não saíram no ciclo atual |
