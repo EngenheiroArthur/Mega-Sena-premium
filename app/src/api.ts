@@ -32,6 +32,9 @@ export interface PedidoJogos { fixas: number[]; fora: number[]; tolerancia: numb
 
 export interface Sorteio { concurso: number; data: string; dezenas: number[]; rateio?: number[] }
 export interface Info { rotulo: string; valor: string; nota?: string; tom?: 'bom' | 'atencao' }
+export interface ItemResumo { rotulo: string; valor: string; nota?: string; recorde?: boolean; tom?: 'bom' | 'atencao' }
+export interface LadoResumo { titulo: string; dezenas: number[]; premios: { acertos: number; nome: string; vezes: number; ultimo: number | null }[]; premiacao: string; itens: ItemResumo[] }
+export interface Resumo { concurso: number; janela: number; selecionadas: LadoResumo; ausentes: LadoResumo | null }
 export interface Analise { concurso: number; dezenas: number; total: number; grupos: { titulo: string; itens: Info[] }[] }
 
 /** Com servidor (VITE_API_URL, ou VITE_SERVIDOR=1 quando o próprio servidor entrega o app): login por código e
@@ -63,6 +66,7 @@ const leve = canal(), pesado = canal();
 
 const local = {
   analise: (fixas: number[], variaveis: number[]) => leve<Analise>('analise', fixas, variaveis),
+  resumo: (fixas: number[], variaveis: number[]) => leve<Resumo>('resumo', fixas, variaveis),
   ultimo: () => leve<Resultado>('ultimo'),
   resultado: (concurso?: number) => leve<ResultadoCompleto>('resultado', concurso),
   painel: () => leve<Geral>('painel'),
@@ -81,6 +85,7 @@ const local = {
 
 const servidor: typeof local = {
   analise: (fixas, variaveis) => req('POST', '/v1/analise', { fixas, variaveis }),
+  resumo: (fixas, variaveis) => req('POST', '/v1/resumo', { fixas, variaveis }),
   ultimo: () => req('GET', '/v1/resultados/ultimo'),
   resultado: (concurso) => req('GET', `/v1/resultado${concurso ? `?concurso=${concurso}` : ''}`),
   painel: () => req('GET', '/v1/painel'),

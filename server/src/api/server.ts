@@ -9,6 +9,7 @@ import { matrizPronta, obterMatriz, LIMITE_NA_HORA } from '../engine/matrizes.ts
 import { GARANTIA } from '../engine/fechamento.ts';
 import { painel, conferir, juntas, consultar, geral } from '../studies/painel.ts';
 import { analisar } from '../studies/analise.ts';
+import { resumir } from '../studies/resumo.ts';
 import { deLinha } from '../results/premio.ts';
 import { verificarToken, assinarToken, type Usuario } from '../auth/token.ts';
 import { Assinaturas } from '../auth/assinaturas.ts';
@@ -210,6 +211,15 @@ export function criarApi(ctx: () => Contexto, assinaturas: Assinaturas, cfg: Con
         const fixas = [...new Set(corpo.fixas as number[] ?? [])], variaveis = [...new Set(corpo.variaveis as number[] ?? [])].filter((d) => !fixas.includes(d));
         if (fixas.length > 5 || fixas.length + variaveis.length < 6) throw new ErroHttp(400, 'escolha de 6 a 60 dezenas, com no máximo 5 fixas');
         return responder(res, 200, analisar(c.hist, fixas, variaveis));
+      }
+      case 'POST /v1/resumo': {
+        // quadro de resumo do Faça seu jogo: aceita de 0 a 60 dezenas (atualiza a cada toque)
+        const corpo = await lerJson(req);
+        const ok = (v: unknown) => Array.isArray(v) && v.length <= 60 && v.every((d) => Number.isInteger(d) && d >= 1 && d <= 60);
+        if (!ok(corpo.fixas ?? []) || !ok(corpo.variaveis ?? [])) throw new ErroHttp(400, 'use dezenas de 1 a 60');
+        const fixas = [...new Set(corpo.fixas as number[] ?? [])], variaveis = [...new Set(corpo.variaveis as number[] ?? [])].filter((d) => !fixas.includes(d));
+        if (fixas.length > 5) throw new ErroHttp(400, 'no máximo 5 fixas');
+        return responder(res, 200, resumir(c.hist, fixas, variaveis));
       }
       case 'GET /v1/historico': {
         // últimos concursos (dado público), para o app simular apostas no próprio aparelho

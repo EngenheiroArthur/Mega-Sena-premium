@@ -3,6 +3,7 @@
 import { geral, painel, consultar, juntas, conferir, type Hist } from '../../server/src/studies/painel.ts';
 import { perguntar, EXEMPLOS } from '../../server/src/studies/pergunta.ts';
 import { analisar } from '../../server/src/studies/analise.ts';
+import { resumir } from '../../server/src/studies/resumo.ts';
 import { parseClg, autoUpdate, type Filter, type AcertosBase } from '../../server/src/filters/clg.ts';
 import { assignCodenames, publicView, slug, type Codenames } from '../../server/src/filters/public.ts';
 import { preparar, gerar, DESCRICAO, ErroPedido, type PedidoJogos } from '../../server/src/api/jogos.ts';
@@ -82,5 +83,6 @@ export const funcoes = {
     return { concurso: r[0], resultado: r[2], acertos: conferir(jogos, r[2]) };
   },
   analise: (fixas: number[], variaveis: number[]) => analisar(H, fixas, variaveis),
+  resumo: (fixas: number[], variaveis: number[]) => resumir(H, fixas, variaveis),
 };
 export type Funcoes = typeof funcoes;
