@@ -1,7 +1,5 @@
 // Ponto único entre as telas e as contas. Versão de teste: tudo roda no aparelho (motor.ts, em Workers),
 // com os mesmos módulos do servidor da Mega. Quando o servidor estiver no ar, só este arquivo muda.
-import type { Dados, Funcoes } from './motor';
-import MotorWorker from './motor.worker.ts?worker&inline';
 
 export interface Resultado { concurso: number; data: string; dezenas: number[] }
 export interface Dezena { dezena: number; total: number; recentes: number; atraso: number; seguidas: number; saiuNoUltimo: boolean; faltaNoCiclo: boolean; faltaNoCicloAusentes: boolean }
@@ -36,39 +34,34 @@ export interface Sorteio { concurso: number; data: string; dezenas: number[]; ra
 export interface Info { rotulo: string; valor: string; nota?: string; tom?: 'bom' | 'atencao' }
 export interface Analise { concurso: number; dezenas: number; total: number; grupos: { titulo: string; itens: Info[] }[] }
 
-/** versão de teste: Premium liberado, sem login */
-export const MODO_TESTE = true;
-export const definirToken = (_t: string | null) => {};
-export const temLogin = () => true;
+/** Com servidor (VITE_API_URL, ou VITE_SERVIDOR=1 quando o próprio servidor entrega o app): login por código e
+ *  filtros no servidor. Sem servidor: versão de teste, tudo no aparelho e Premium liberado. */
+const BASE = (import.meta.env.VITE_API_URL as string | undefined) ?? (import.meta.env.VITE_SERVIDOR ? location.origin : undefined);
+export const MODO_TESTE = !BASE;
+const lerToken = () => { try { return localStorage.getItem('ntm-token'); } catch { return null; } };
+let token: string | null = lerToken();
+export const definirToken = (t: string | null) => {
+  token = t;
+  try { if (t) localStorage.setItem('ntm-token', t); else localStorage.removeItem('ntm-token'); } catch { /* navegador sem armazenamento */ }
+};
+export const temLogin = () => MODO_TESTE || !!token;
 
-type Fn = keyof Funcoes | 'iniciar';
-let dados: Promise<Dados> | null = null;
-const carregarDados = () => (dados ??= fetch('dados.json').then((r) => { if (!r.ok) throw new Error('Não consegui carregar os resultados.'); return r.json(); }));
-
-/** Um Worker (ou, sem Worker, o próprio motor na página). Dois deles: um para gerar jogos, outro para o resto. */
-function canal() {
-  let pronto: Promise<(fn: Fn, args: unknown[]) => Promise<unknown>> | null = null;
-  const abrir = async () => {
-    const d = await carregarDados();
-    try {
-      const w: Worker = new MotorWorker();
-      let seq = 0;
-      const espera = new Map<number, { ok: (v: unknown) => void; nao: (e: Error) => void }>();
-      w.onmessage = (e) => { const p = espera.get(e.data.id); if (!p) return; espera.delete(e.data.id); if (e.data.ok) p.ok(e.data.r); else p.nao(new Error(e.data.erro)); };
-      const chamar = (fn: Fn, args: unknown[]) => new Promise<unknown>((ok, nao) => { const id = ++seq; espera.set(id, { ok, nao }); w.postMessage({ id, fn, args }); });
-      await Promise.race([chamar('iniciar', [d]), new Promise((_, nao) => { w.onerror = () => nao(new Error('worker')); })]);
-      return chamar;
-    } catch {
-      const m = await import('./motor');
-      m.iniciar(d);
-      return async (fn: Fn, args: unknown[]) => { await new Promise((ok) => setTimeout(ok, 20)); return (m.funcoes[fn as keyof Funcoes] as (...a: unknown[]) => unknown)(...args); };
-    }
-  };
-  return <T,>(fn: Fn, ...args: unknown[]) => { pronto ??= abrir(); return pronto.then((c) => c(fn, args) as Promise<T>); };
+async function req<T>(metodo: string, caminho: string, corpo?: unknown): Promise<T> {
+  const r = await fetch(BASE + caminho, {
+    method: metodo,
+    headers: { 'content-type': 'application/json', ...(token ? { authorization: `Bearer ${token}` } : {}) },
+    body: corpo ? JSON.stringify(corpo) : undefined,
+  });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.erro ?? `erro ${r.status}`);
+  return j as T;
 }
+
+// motor no aparelho (só na versão de teste; no app com servidor, o vite troca por um módulo vazio)
+import { canal } from '#motor';
 const leve = canal(), pesado = canal();
 
-export const api = {
+const local = {
   analise: (fixas: number[], variaveis: number[]) => leve<Analise>('analise', fixas, variaveis),
   ultimo: () => leve<Resultado>('ultimo'),
   resultado: (concurso?: number) => leve<ResultadoCompleto>('resultado', concurso),
@@ -85,3 +78,22 @@ export const api = {
   jogos: (p: PedidoJogos) => pesado<RespostaJogos>('jogos', p),
   conferir: (jogos: number[][], concurso?: number) => leve<{ concurso: number; resultado: number[]; acertos: number[] }>('conferir', jogos, concurso),
 };
+
+const servidor: typeof local = {
+  analise: (fixas, variaveis) => req('POST', '/v1/analise', { fixas, variaveis }),
+  ultimo: () => req('GET', '/v1/resultados/ultimo'),
+  resultado: (concurso) => req('GET', `/v1/resultado${concurso ? `?concurso=${concurso}` : ''}`),
+  painel: () => req('GET', '/v1/painel'),
+  pergunta: (texto) => req('POST', '/v1/pergunta', { texto }),
+  uso: (visitante, aba) => req('POST', '/v1/uso', { visitante, aba }),
+  resumoUso: () => req('GET', '/v1/uso'),
+  historico: (ultimos) => req('GET', `/v1/historico?ultimos=${ultimos}`),
+  consulta: (dezenas) => req('POST', '/v1/consulta', { dezenas }),
+  estudos: (janela = 50) => req('GET', `/v1/estudos?janela=${janela}`),
+  filtros: () => req('GET', '/v1/filtros'),
+  entrar: (codigo) => req('POST', '/v1/entrar', { codigo }),
+  conta: () => req('GET', '/v1/conta'),
+  jogos: (p) => req('POST', '/v1/jogos', p),
+  conferir: (jogos, concurso) => req('POST', '/v1/conferir', { jogos, concurso }),
+};
+export const api = MODO_TESTE ? local : servidor;
