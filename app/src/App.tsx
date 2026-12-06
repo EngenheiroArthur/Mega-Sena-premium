@@ -1,3 +1,4 @@
+import { AssinaturaRodape } from './marca';
 import { useEffect, useState } from 'react';
 import { api } from './api';
 import { Painel } from './telas/Painel';
@@ -85,6 +86,7 @@ export function App() {
         {aba === 'filtros' && <Filtros premium={premium} irConta={() => setAba('conta')} />}
         {aba === 'jogos' && <Jogos premium={premium} irConta={() => setAba('conta')} />}
         {aba === 'conta' && <Conta premium={premium} />}
+        <AssinaturaRodape />
       </main>
       <TermoAceite />
     </>

@@ -360,3 +360,16 @@ html{background:var(--bg)}
 /* contador de selecionadas, ao lado da legenda das letras */
 .tags-legenda .sel-conta{font-weight:800;color:var(--g)}
 .sel-amostra{display:inline-block;width:18px;height:18px;border-radius:5px;border:2px solid var(--g);background:repeating-linear-gradient(135deg,rgba(0,0,0,.55) 0 4px,rgba(255,255,255,.12) 4px 8px),var(--card)}
+/* LotoVision: assinatura institucional (proposta) */
+.lv-rodape{display:flex;align-items:center;justify-content:center;gap:10px;margin:28px auto 0;padding-top:14px;border-top:1px solid var(--line);color:var(--mut);font-size:12.5px;line-height:1.35;opacity:.85}
+.lv-rodape img{width:28px;height:28px;border-radius:7px}
+.lv-rodape b{color:var(--ink);font-weight:700}.lv-rodape i{font-style:normal}
+.lv-cartao .lv-faixa{background:#050923;border-radius:12px;padding:14px 16px;display:flex;justify-content:center}
+.lv-cartao .lv-faixa img{width:100%;max-width:300px;height:auto}
+.lv-slogan{text-align:center;font-weight:700;color:var(--ink);margin:12px 0 6px}
+.lv-canais{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media(min-width:640px){.lv-canais{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.lv-canais a{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border-radius:12px;background:var(--card);border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:700;font-size:14px}
+.lv-canais svg{width:18px;height:18px;color:var(--g)}
+.termo-assinatura{display:flex;align-items:center;gap:8px;color:var(--mut);font-size:12px;margin:0 0 8px}
+.termo-assinatura img{width:20px;height:20px;border-radius:5px}
