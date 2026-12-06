@@ -1,3 +1,4 @@
+import { CartaoLotoVision } from '../marca';
 import { TermoTexto } from './Termo';
 import { useEffect, useState } from 'react';
 import { api, definirToken, temLogin, MODO_TESTE, type ResumoUso } from '../api';
@@ -52,6 +53,7 @@ export function Conta({ premium }: { premium: boolean }) {
         </div>
         <p className="aviso" style={{ marginBottom: 0 }}>Suporte pela Lotérica Nova Tanabi: <a href={`mailto:${SUPORTE}`}>{SUPORTE}</a></p>
       </div>
+      <CartaoLotoVision />
       {!premium && (
         <div className="card" style={{ borderColor: 'var(--g)' }}>
           <h3 style={{ marginTop: 0 }}>Nova Tanabi Premium</h3>

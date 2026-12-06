@@ -46,6 +46,7 @@ export function TermoAceite() {
         <h2 id="termo-titulo">Termo de Uso</h2>
         <div className="termo-rolagem"><TermoTexto /></div>
         <div className="termo-rodape">
+          <p className="termo-assinatura"><img src="marca/lotovision-simbolo.png" alt="" />LotoVision · by Lotérica Nova Tanabi · Inteligência para quem sonha.</p>
           <label className="check"><input type="checkbox" checked={marcou} onChange={(e) => setMarcou(e.target.checked)} /> Tenho 18 anos ou mais, li e concordo com o Termo de Uso</label>
           <button className="btn" disabled={!marcou} onClick={aceitar} style={{ width: '100%', marginTop: 10 }}>Aceitar e continuar</button>
         </div>
