@@ -3,7 +3,10 @@
 import { readFile, writeFile, rename } from 'node:fs/promises';
 import { agoraBrasilia } from './agenda.ts';
 
-export interface Espera { concurso: number; motivo: string; /** desde quando (data e hora de Brasília, dd/mm/aaaa hh:mm) */ desde: string }
+export interface Espera { concurso: number; motivo: string; /** desde quando (data e hora de Brasília, dd/mm/aaaa hh:mm) */ desde: string; /** acende a faixa vermelha (passou do horário ou deu problema de verdade) */ alerta?: boolean }
+
+/** Horário-limite no dia do sorteio: a Mega sorteia às 20h e o resultado costuma estar nas fontes até 21h30. */
+export const LIMITE_ALERTA = 22 * 60 + 30;
 export interface EstadoAtualizacao { ultimaRodada: string; ultimoGravado: number; ultimoOficial: number | null; pendentes: Espera[] }
 
 const agoraTexto = () => new Date().toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }).replace(',', '');
@@ -29,11 +32,16 @@ const aaaammdd = (br: string) => br.split('/').reverse().join('');
  * CAIXA já passou (a partir das 22h do dia) e o resultado não entrou, esse concurso também.
  */
 export function esperando(estado: EstadoAtualizacao | null, ultimoGravado: number, proximo: { concurso: number; data: string } | null | undefined, agora = agoraBrasilia()): Espera[] {
-  const lista = (estado?.pendentes ?? []).filter((p) => p.concurso > ultimoGravado);
-  if (proximo?.data && ultimoGravado < proximo.concurso && !lista.some((p) => p.concurso === proximo.concurso)) {
-    const hoje = aaaammdd(agora.data), dia = aaaammdd(proximo.data);
-    if (hoje > dia || (hoje === dia && agora.minuto >= 22 * 60))
-      lista.push({ concurso: proximo.concurso, motivo: `a CAIXA ainda não publicou o resultado (sorteio de ${proximo.data})`, desde: `${proximo.data} 22:00` });
-  }
+  const hoje = aaaammdd(agora.data);
+  // passou do horário-limite do sorteio anunciado (no dia, depois das 22h30; ou já é outro dia)
+  const passou = !!proximo?.data && (hoje > aaaammdd(proximo.data) || (hoje === aaaammdd(proximo.data) && agora.minuto >= LIMITE_ALERTA));
+  const lista: Espera[] = (estado?.pendentes ?? []).filter((p) => p.concurso > ultimoGravado).map((p) => ({
+    ...p,
+    // divergência entre fontes é problema na hora; concurso mais antigo que o anunciado já está atrasado;
+    // o do dia só acende depois do horário-limite (fonte de conferência atrasada alguns minutos é normal)
+    alerta: /divergência/.test(p.motivo) || !proximo || p.concurso < proximo.concurso || passou,
+  }));
+  if (proximo?.data && ultimoGravado < proximo.concurso && passou && !lista.some((p) => p.concurso === proximo.concurso))
+    lista.push({ concurso: proximo.concurso, motivo: `a CAIXA ainda não publicou o resultado (sorteio de ${proximo.data})`, desde: `${proximo.data} 22:30`, alerta: true });
   return lista;
 }

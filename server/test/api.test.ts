@@ -138,14 +138,19 @@ test('agenda: busca só depois do sorteio anunciado pela CAIXA', () => {
 test('aviso da administração: o que está esperando e por quê', () => {
   const prox = { concurso: 3096, data: '08/12/2026' };
   const t = (data: string, h: number) => ({ data, minuto: h * 60 });
-  assert.deepEqual(esperando(null, 3095, prox, t('08/12/2026', 21)), []);
-  const e = esperando(null, 3095, prox, t('08/12/2026', 22));
+  assert.deepEqual(esperando(null, 3095, prox, t('08/12/2026', 22)), []); // antes do horário-limite (22h30)
+  const e = esperando(null, 3095, prox, t('08/12/2026', 23));
   assert.equal(e[0].concurso, 3096);
+  assert.equal(e[0].alerta, true);
   assert.match(e[0].motivo, /ainda não publicou/);
   const est = { ultimaRodada: '', ultimoGravado: 3095, ultimoOficial: 3096, pendentes: [{ concurso: 3096, motivo: 'conferência indisponível: f2 404', desde: '08/12/2026 21:30' }] };
+  assert.equal(esperando(est, 3095, prox, t('08/12/2026', 21, )) [0].alerta, false); // aparece só na Conta
   const e2 = esperando(est, 3095, prox, t('08/12/2026', 23));
   assert.equal(e2.length, 1);
+  assert.equal(e2[0].alerta, true);
   assert.match(e2[0].motivo, /conferência/);
+  const div = { ...est, pendentes: [{ concurso: 3096, motivo: 'divergência: caixa 1 2 3 x f2 1 2 4', desde: '08/12/2026 21:00' }] };
+  assert.equal(esperando(div, 3095, prox, t('08/12/2026', 21))[0].alerta, true); // problema: acende na hora
   assert.deepEqual(esperando(est, 3096, { concurso: 3097, data: '10/12/2026' }, t('09/12/2026', 9)), []);
 });
 

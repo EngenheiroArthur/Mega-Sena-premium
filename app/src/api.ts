@@ -11,7 +11,7 @@ export interface Perfil { pares: number; impares: number; soma: number; primos: 
 export interface Atrasada { dezenas: number[]; atraso: number; recorde: number; vezes: number }
 export interface Premio { concurso: number; data: string; acumulou: boolean; faixas: { acertos: number; ganhadores: number; premio: number }[]; locais: string[]; ordem: number[]; arrecadado: number; proximo: { concurso: number; data: string; estimativa: number; acumulado?: number; especial?: number; local?: string } | null }
 /** aviso só da administração: resultado esperando e o motivo */
-export interface EstadoAtualizacao { ultimoGravado: number; proximo: { concurso: number; data: string } | null; ultimaRodada: string | null; esperando: { concurso: number; motivo: string; desde: string }[] }
+export interface EstadoAtualizacao { ultimoGravado: number; proximo: { concurso: number; data: string } | null; ultimaRodada: string | null; esperando: { concurso: number; motivo: string; desde: string; alerta?: boolean }[] }
 
 export interface ResultadoCompleto extends Resultado { primeiro: number; ultimo: number; premio: Premio }
 export interface Geral {
