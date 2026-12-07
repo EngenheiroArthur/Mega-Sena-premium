@@ -1,3 +1,6 @@
 node_modules/
 *.log
 server/data/matrizes/
+app/node_modules/
+app/dist/
+extensao-carrinho-mega.zip

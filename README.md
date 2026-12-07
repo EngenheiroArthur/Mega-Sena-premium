@@ -7,6 +7,7 @@ App de estudos e geração de jogos da Mega-Sena da Lotérica Nova Tanabi, na me
 | Pasta | O que tem |
 | --- | --- |
 | `server/` | Motor de filtros (60 dezenas), leitura do .clg do COLOGA, filtros automáticos, backtest e dados. |
+| `extensao-carrinho-mega/` | Extensão do Chrome/Edge que coloca no carrinho do Loterias Online da CAIXA os jogos enviados pelo app (ver LEIAME da pasta). |
 
 ## Regras do produto
 
