@@ -4,8 +4,6 @@ export interface Resultado {
   data: string;
   /** 6 dezenas em ordem crescente */
   dezenas: number[];
-  /** concurso especial (Mega da Virada): não entra no histórico do app */
-  especial?: boolean;
 }
 
 /** Uma fonte de resultados. latest() devolve o concurso mais recente; get(n) um concurso específico. */
@@ -20,7 +18,7 @@ export function validar(r: Resultado): Resultado {
   if (!Number.isInteger(r.concurso) || r.concurso < 1) throw new Error(`concurso inválido: ${r.concurso}`);
   if (d.length !== 6 || d.some((n) => !Number.isInteger(n) || n < 1 || n > 60)) throw new Error(`dezenas inválidas no concurso ${r.concurso}`);
   if (r.data && !/^\d{2}\/\d{2}\/\d{4}$/.test(r.data)) throw new Error(`data inválida no concurso ${r.concurso}`);
-  return r.especial ? { concurso: r.concurso, data: r.data ?? '', dezenas: d, especial: true } : { concurso: r.concurso, data: r.data ?? '', dezenas: d };
+  return { concurso: r.concurso, data: r.data ?? '', dezenas: d };
 }
 
 export const iguais = (a: Resultado, b: Resultado) =>

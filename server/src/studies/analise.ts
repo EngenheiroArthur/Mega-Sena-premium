@@ -2,7 +2,6 @@
 // todas com dados públicos (histórico de resultados). Nada dos filtros Pedras Preciosas entra aqui.
 import { Cnk, TOTAL } from '../engine/bits.ts';
 import { painel, PRIMOS, MOLDURA, type Hist } from './painel.ts';
-import { concursoNa } from '../results/numeracao.ts';
 
 export interface Info { rotulo: string; valor: string; nota?: string; tom?: 'bom' | 'atencao' }
 export interface GrupoInfo { titulo: string; itens: Info[] }
@@ -117,5 +116,5 @@ export function analisar(hist: Hist, fixas: number[], variaveis: number[]): Anal
   let resto = MAX_INFOS;
   for (const gr of g) { gr.itens = gr.itens.slice(0, Math.max(0, resto)); resto -= gr.itens.length; }
   const grupos = g.filter((gr) => gr.itens.length);
-  return { concurso: concursoNa(H), dezenas: n, grupos, total: grupos.reduce((s, gr) => s + gr.itens.length, 0) };
+  return { concurso: H, dezenas: n, grupos, total: grupos.reduce((s, gr) => s + gr.itens.length, 0) };
 }

@@ -10,7 +10,7 @@ export interface Painel { concurso: number; janela: number; dezenas: Dezena[]; c
 export interface Perfil { pares: number; impares: number; soma: number; primos: number; moldura: number; centro: number }
 export interface Atrasada { dezenas: number[]; atraso: number; recorde: number; vezes: number }
 export interface Premio { concurso: number; data: string; acumulou: boolean; faixas: { acertos: number; ganhadores: number; premio: number }[]; locais: string[]; ordem: number[]; arrecadado: number; proximo: { concurso: number; data: string; estimativa: number; acumulado?: number; especial?: number; local?: string } | null }
-export interface ResultadoCompleto extends Resultado { primeiro: number; ultimo: number; premio: Premio; /** vizinhos no histórico (pulam a Mega da Virada, que fica fora do app) */ anterior?: number | null; seguinte?: number | null }
+export interface ResultadoCompleto extends Resultado { primeiro: number; ultimo: number; premio: Premio }
 export interface Geral {
   concurso: number; data: string;
   premio?: Premio | null;

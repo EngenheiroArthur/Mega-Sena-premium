@@ -4,7 +4,6 @@
 // no histórico (sena, quina e quadra). Só dados públicos (resultados oficiais).
 import { toMask, pc } from '../engine/bits.ts';
 import { painel, PRIMOS, MOLDURA, N, K, type Hist } from './painel.ts';
-import { concursoNa } from '../results/numeracao.ts';
 
 export interface ItemResumo { rotulo: string; valor: string; nota?: string; recorde?: boolean; tom?: 'bom' | 'atencao' }
 export interface PremioResumo { acertos: number; nome: string; vezes: number; ultimo: number | null }
@@ -123,20 +122,20 @@ function lado(hist: Hist, titulo: string, fixas: number[], variaveis: number[], 
     }
     const jejum = H - 1 - ultPremio;
     jejumRec = Math.max(jejumRec, jejum);
-    for (const [a, nome] of FAIXAS) premios.push({ acertos: a, nome, vezes: vezes[a], ultimo: ultimo[a] >= 0 ? concursoNa(ultimo[a] + 1) : null });
+    for (const [a, nome] of FAIXAS) premios.push({ acertos: a, nome, vezes: vezes[a], ultimo: ultimo[a] >= 0 ? ultimo[a] + 1 : null });
     premiacao = n === K
       ? `Se você tivesse jogado estas 6 dezenas em todos os ${fmt(H)} concursos:`
       : `Se você tivesse jogado ${F ? `o fechamento completo destas ${n} dezenas (${F} ${F === 1 ? 'fixa' : 'fixas'})` : `estas ${n} dezenas (todos os jogos de 6 entre elas)`} em todos os ${fmt(H)} concursos, o melhor jogo teria feito:`;
     itens.push({ rotulo: 'Concursos com prêmio (quadra ou mais)', valor: `${fmt(premiados)} de ${fmt(H)} (${pct(premiados / H)})`, tom: premiados ? 'bom' : undefined });
     if (premiados) {
       itens.push({
-        rotulo: 'Concursos seguidos sem prêmio, agora', valor: jejum ? conc(jejum) : `premiou no último (${concursoNa(ultPremio + 1)})`,
+        rotulo: 'Concursos seguidos sem prêmio, agora', valor: jejum ? conc(jejum) : `premiou no último (${ultPremio + 1})`,
         nota: `O maior jejum de prêmio deste grupo foi de ${conc(jejumRec)}.${perto(jejum, jejumRec)}`,
         recorde: jejum > 0 && jejum >= jejumRec, tom: jejum > 0 && (jejum >= jejumRec || perto(jejum, jejumRec)) ? 'atencao' : undefined,
       });
     }
-    if (vezes[6]) itens.push({ rotulo: 'Já fez a sena', valor: vez(vezes[6]), nota: `Última vez: concurso ${concursoNa(ultimo[6] + 1)}.`, recorde: true, tom: 'bom' });
-    else if (vezes[5]) itens.push({ rotulo: 'Maior prêmio no histórico', valor: 'quina', nota: `${vez(vezes[5])}, a última no concurso ${concursoNa(ultimo[5] + 1)}.`, tom: 'bom' });
+    if (vezes[6]) itens.push({ rotulo: 'Já fez a sena', valor: vez(vezes[6]), nota: `Última vez: concurso ${ultimo[6] + 1}.`, recorde: true, tom: 'bom' });
+    else if (vezes[5]) itens.push({ rotulo: 'Maior prêmio no histórico', valor: 'quina', nota: `${vez(vezes[5])}, a última no concurso ${ultimo[5] + 1}.`, tom: 'bom' });
   } else if (n > MAX_PREMIACAO) {
     premiacao = `Com ${n} dezenas o fechamento completo faria sena em quase todo concurso, então a premiação não ajuda a comparar. Veja como elas se comportam.`;
   } else if (n > 0) {
@@ -272,7 +271,7 @@ export function resumir(hist: Hist, fixas: number[], variaveis: number[]): Resum
   const esc = new Set([...fixas, ...variaveis]);
   const fora = TODAS.filter((d) => !esc.has(d));
   return {
-    concurso: concursoNa(hist.length), janela: JANELA,
+    concurso: hist.length, janela: JANELA,
     selecionadas: lado(hist, 'Dezenas escolhidas', fixas, variaveis, false),
     ausentes: esc.size ? lado(hist, 'Espelho: as ausentes', [], fora, true) : null,
   };

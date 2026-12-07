@@ -2,8 +2,6 @@ import { iguais, type Fonte, type Resultado } from './types.ts';
 
 export interface Relatorio {
   adicionados: number[];
-  /** concursos especiais (Mega da Virada) pulados: não entram no histórico nem são conferidos */
-  especiais?: number[];
   /** concursos que não puderam ser confirmados (fonte fora do ar ou divergência) */
   pendentes: Array<{ concurso: number; motivo: string }>;
   ultimoOficial: number | null;
@@ -26,13 +24,11 @@ export async function atualizar(hist: Resultado[], oficial: Fonte, conferencia: 
     return rel;
   }
   rel.ultimoOficial = ultimo.concurso;
-  for (let n = (hist.at(-1)?.concurso ?? 0) + 1; n <= ultimo.concurso; n++) {
+  for (let n = hist.length + 1; n <= ultimo.concurso; n++) {
     let a: Resultado;
     try { a = n === ultimo.concurso ? ultimo : await oficial.get(n); } catch (e) {
       rel.pendentes.push({ concurso: n, motivo: `fonte oficial: ${(e as Error).message}` }); break;
     }
-    // concurso especial (Mega da Virada): o app só usa concursos regulares; pula sem conferir
-    if (a.especial) { (rel.especiais ??= []).push(n); continue; }
     const confirmaram: string[] = [];
     const falhas: string[] = [];
     let divergencia = '';

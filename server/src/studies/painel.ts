@@ -2,7 +2,6 @@
 // painel geral (último concurso, atrasos, recordes), consulta de combinações e dezenas amigas.
 // Tudo calculado só com o histórico oficial (hist[0] = concurso 1, dezenas em ordem).
 import { toMask, inter } from '../engine/bits.ts';
-import { concursoNa } from '../results/numeracao.ts';
 
 export const N = 60, K = 6;
 const TODAS = Array.from({ length: N }, (_, i) => i + 1);
@@ -48,7 +47,7 @@ export function cicloInverso(hist: Hist) {
   let u = new Set<number>(), antes = new Set<number>(), k = 0;
   for (let i = hist.length - 1; i >= 0; i--) { antes = new Set(u); for (const d of hist[i]) u.add(d); k++; if (u.size === N) break; }
   const completo = u.size === N, concursos = completo ? k - 1 : k, vistas = completo ? antes : u;
-  return { inicio: concursoNa(hist.length - concursos + 1), concursos, faltam: TODAS.filter((d) => !vistas.has(d)) };
+  return { inicio: hist.length - concursos + 1, concursos, faltam: TODAS.filter((d) => !vistas.has(d)) };
 }
 
 export function painel(hist: Hist, janela = 15): Painel {
@@ -63,7 +62,7 @@ export function painel(hist: Hist, janela = 15): Painel {
     return { dezena: d, total, recentes, atraso, seguidas, saiuNoUltimo: hist[n - 1].includes(d), faltaNoCiclo: c.fechouAgora || c.faltam.includes(d), faltaNoCicloAusentes: a.fechouAgora || a.faltam.includes(d) };
   });
   const { duracoes: _1, ...ci } = c, { duracoes: _2, ...ca } = a;
-  return { concurso: concursoNa(n), janela, dezenas, ciclo: ci, cicloAusentes: ca, cicloInverso: cicloInverso(hist), repetidas: n > 1 ? hist[n - 1].filter((d) => hist[n - 2].includes(d)).length : null };
+  return { concurso: n, janela, dezenas, ciclo: ci, cicloAusentes: ca, cicloInverso: cicloInverso(hist), repetidas: n > 1 ? hist[n - 1].filter((d) => hist[n - 2].includes(d)).length : null };
 }
 
 // ---------- consulta de uma combinação ----------
@@ -78,7 +77,7 @@ export function consultar(hist: Hist, dezenas: number[]): Consulta {
   maior = Math.max(maior, atraso);
   const ultimos = [10, 20, 30, 50, 100, 200].map((j) => { let v = 0; for (let i = Math.max(0, n - j); i < n; i++) if (tem(I, i, m.lo, m.hi)) v++; return { janela: j, vezes: v }; });
   const k = ds.length;
-  return { dezenas: ds, concursos: n, vezes, esperado: (n * comb(N - k, K - k)) / comb(N, K), ultimos, atraso, maiorAtraso: maior, intervaloMedio: vezes ? n / vezes : null, ultimoConcurso: ultimo >= 0 ? concursoNa(ultimo + 1) : null };
+  return { dezenas: ds, concursos: n, vezes, esperado: (n * comb(N - k, K - k)) / comb(N, K), ultimos, atraso, maiorAtraso: maior, intervaloMedio: vezes ? n / vezes : null, ultimoConcurso: ultimo >= 0 ? ultimo + 1 : null };
 }
 
 // ---------- subconjuntos dos sorteios (duplas, trios...) ----------

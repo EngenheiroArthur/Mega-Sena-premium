@@ -31,8 +31,6 @@ for (const n of new Set([...faltando, ultimo])) {
     premio[n] = 'ok';
   } catch (e) { premio[n] = 'erro: ' + (e as Error).message; }
 }
-// próximo sorteio sempre pelo último concurso da CAIXA (mesmo especial), para a agenda andar depois da Virada
-try { const p = premioDe(await getJson(fetch, URL_CAIXA)); if (p.proximo) premios.proximo = p.proximo; } catch { /* fica o anterior */ }
 await writeFile(arq + '.tmp', JSON.stringify(premios)); await rename(arq + '.tmp', arq);
 console.log(JSON.stringify({ historico: hist.length, ...rel, premio }));
 if (rel.pendentes.length) process.exitCode = 2;

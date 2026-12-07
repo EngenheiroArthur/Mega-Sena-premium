@@ -29,7 +29,6 @@ export function deveBuscar(ultimoGravado: number, proximo: { concurso: number; d
   if (ultimoGravado >= proximo.concurso) return false;
   const hoje = aaaammdd(agora.data), dia = aaaammdd(proximo.data);
   if (hoje < dia) return false;
-  // 31/12 = Mega da Virada (concurso especial, fora do app): não procura; no dia seguinte a CAIXA já informa o próximo regular
-  if (hoje === dia) return !proximo.data.startsWith('31/12') && agora.minuto >= INICIO_BUSCA;
+  if (hoje === dia) return agora.minuto >= INICIO_BUSCA;
   return true;
 }
