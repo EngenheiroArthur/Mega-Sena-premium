@@ -1,0 +1,37 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Site falso para teste</title>
+<style>.selected{background:#0a0;color:#fff}ul{list-style:none;display:flex;flex-wrap:wrap;width:400px}li a{display:inline-block;width:30px}.modal{border:2px solid red;padding:8px}</style></head>
+<body>
+<!-- Imita só o pedaço do volante da Mega-Sena do Loterias Online (ids e classes iguais aos do site, conferidos em 07/12/2026) -->
+<div id="cab"><a id="carrinho" href=""><span class="glyphicon"></span>0</a> <span id="conta"></span></div>
+<div id="pagina"></div>
+<div id="avisos"></div>
+<script>
+var logado = /logado=1/.test(location.search), qtd = 6, MIN = 6, MAX = 20, sel = [], cart = [];
+function conta(){ document.getElementById('conta').innerHTML = logado ? '<a id="suaconta" href="">Minha Conta</a>' : '<a id="btnLogin" href="">Acessar</a>';
+  var b = document.getElementById('btnLogin'); if (b) b.onclick = function(e){ e.preventDefault(); location.href = location.pathname + '?logado=1#/home'; }; }
+function aviso(t){ var d=document.createElement('div'); d.className='modal'; d.textContent=t; document.getElementById('avisos').appendChild(d); setTimeout(function(){d.remove()}, 3000); }
+function pagina(){
+  var p = document.getElementById('pagina');
+  if (!/^#\/mega-sena/.test(location.hash)) { p.innerHTML = '<h1>Início</h1>'; return; }
+  var h = '<ul class="escolhe-numero mega-sena">';
+  for (var n=1;n<=60;n++){ var id=(n<10?'0':'')+n; h += '<li><a id="n'+id+'" href="">'+id+'</a></li>'; }
+  h += '</ul><button id="limparvolante">Limpar Volante</button><div class="numero-item"><div class="input-mais-menos"><span id="q">6</span><div class="float-right"><a href="" id="aumentarnumero">+</a> <a href="" id="diminuirnumero">-</a></div></div></div>';
+  h += '<div class="numero-item"><div class="input-mais-menos"><span>0</span><div><a id="aumentarteimosinha" href="">+</a></div></div></div><button id="colocarnocarrinho">Colocar no Carrinho</button>';
+  p.innerHTML = h; ligar();
+}
+function ver(){ document.getElementById('q').textContent = qtd; for (var n=1;n<=60;n++){ document.getElementById('n'+((n<10?'0':'')+n)).className = sel.indexOf(n)>=0?'selected':''; } }
+function ligar(){
+  for (let n=1;n<=60;n++) document.getElementById('n'+((n<10?'0':'')+n)).addEventListener('click', function(e){ e.preventDefault(); var i=sel.indexOf(n); if(i>=0) sel.splice(i,1); else if (sel.length+1<=qtd) sel.push(n); sel.sort(function(a,b){return a-b}); ver(); });
+  document.getElementById('aumentarnumero').addEventListener('click', function(e){ e.preventDefault(); if(qtd<MAX) qtd++; ver(); });
+  document.getElementById('diminuirnumero').addEventListener('click', function(e){ e.preventDefault(); if(qtd>MIN){ if(qtd-1<sel.length) aviso('Para diminuir a quantidade, primeiro retire 1 número selecionado.'); else qtd--; } ver(); });
+  document.getElementById('limparvolante').addEventListener('click', function(){ sel=[]; ver(); });
+  document.getElementById('colocarnocarrinho').addEventListener('click', function(){
+    if (sel.length < qtd) { aviso('Sua aposta está incompleta. Selecione mais '+(qtd-sel.length)+' número(s) para colocá-la no carrinho.'); return; }
+    var k = sel.join(',');
+    if (cart.indexOf(k)>=0) { aviso('Existe uma aposta idêntica à que está sendo incluída em seu carrinho. Deseja prosseguir com a inclusão?'); return; }
+    setTimeout(function(){ cart.push(k); window.__cart = cart; document.getElementById('carrinho').lastChild.textContent = cart.length; aviso('Aposta inserida no carrinho com sucesso.'); sel=[]; ver(); }, 250);
+  });
+  ver();
+}
+conta(); pagina(); window.addEventListener('hashchange', pagina); window.__cart = cart;
+</script></body></html>
