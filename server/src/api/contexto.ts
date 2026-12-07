@@ -2,6 +2,7 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { carregar, dezenas } from '../results/store.ts';
+import { definirNumeracao } from '../results/numeracao.ts';
 import type { Resultado } from '../results/types.ts';
 import type { Premios } from '../results/premio.ts';
 import { parseClg, autoUpdate, type Filter, type AcertosBase } from '../filters/clg.ts';
@@ -12,6 +13,8 @@ export const LINHAS_AUTO = 0.975;
 
 export interface Contexto {
   resultados: Resultado[];
+  /** número do concurso -> resultado (há buracos: concursos especiais ficam de fora) */
+  porNumero: Map<number, Resultado>;
   hist: number[][];
   filtros: Filter[];
   codinomes: Codenames;
@@ -44,6 +47,8 @@ export async function carregarContexto(dir: URL): Promise<Contexto> {
   const ler = async (f: string) => readFile(new URL(f, dir), 'utf8');
   const resultados = await carregar(fileURLToPath(new URL('resultados.json', dir)));
   const hist = dezenas(resultados);
+  definirNumeracao(resultados.map((r) => r.concurso));
+  const porNumero = new Map(resultados.map((r) => [r.concurso, r] as const));
   const clg = await ler('filtros.clg');
   const base = JSON.parse(await ler('acertos-base.json')) as AcertosBase;
   const filtros = parseClg(clg);
@@ -64,5 +69,5 @@ export async function carregarContexto(dir: URL): Promise<Contexto> {
   const convites = new Map(lista.filter((c) => c && typeof c.codigo === 'string').map((c) => [c.codigo.trim().toUpperCase(), c]));
   let premios: Premios = { porConcurso: {}, proximo: null };
   try { premios = JSON.parse(await ler('premios.json')); } catch { /* ainda não baixado */ }
-  return { resultados, hist, filtros, codinomes, gratis, porId, publicos, convites, premios };
+  return { resultados, porNumero, hist, filtros, codinomes, gratis, porId, publicos, convites, premios };
 }

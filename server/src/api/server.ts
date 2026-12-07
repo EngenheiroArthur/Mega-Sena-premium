@@ -65,7 +65,11 @@ const igualSeguro = (a: string, b: string) => { const x = Buffer.from(a), y = Bu
 
 /** Rotas que fazem muita conta: limite menor por minuto. */
 /** Prêmio de um concurso (com a estimativa do próximo quando é o último). */
-const premioDe = (c: Contexto, n: number) => { const r = c.resultados[n - 1]; return deLinha(n, r.data, c.premios.porConcurso[n], n === c.resultados.length ? c.premios.proximo : null); };
+const premioDe = (c: Contexto, n: number) => { const r = c.porNumero.get(n)!; return deLinha(n, r.data, c.premios.porConcurso[n], n === c.resultados.at(-1)!.concurso ? c.premios.proximo : null); };
+/** concurso que não está no histórico: especial (Mega da Virada) ou ainda não sorteado */
+const faltaNoHistorico = (c: Contexto, n: number) => n > c.resultados[0].concurso && n < c.resultados.at(-1)!.concurso
+  ? `o concurso ${n} é especial (Mega da Virada) e não entra nas estatísticas do app`
+  : `concurso ${n} não está no histórico`;
 
 const PESADAS = new Set(['POST /v1/jogos', 'POST /v1/analise', 'POST /v1/pergunta', 'POST /v1/consulta', 'POST /v1/conferir', 'GET /v1/estudos']);
 
@@ -127,15 +131,16 @@ export function criarApi(ctx: () => Contexto, assinaturas: Assinaturas, cfg: Con
         return responder(res, 200, ultimo);
       case 'GET /v1/resultados': {
         const desde = Math.max(1, Number(url.searchParams.get('desde') ?? ultimo.concurso - 99) || 1);
-        return responder(res, 200, c.resultados.slice(desde - 1, desde - 1 + 500));
+        return responder(res, 200, c.resultados.filter((r) => r.concurso >= desde).slice(0, 500));
       }
       case 'GET /v1/painel':
         return responder(res, 200, { ...geral(c.hist, ultimo.concurso, ultimo.data), premio: premioDe(c, ultimo.concurso) });
       case 'GET /v1/resultado': {
         const n = Number(url.searchParams.get('concurso') ?? ultimo.concurso) || ultimo.concurso;
-        const r = c.resultados[n - 1];
-        if (!r) throw new ErroHttp(404, `concurso ${n} não está no histórico`);
-        return responder(res, 200, { ...r, primeiro: 1, ultimo: ultimo.concurso, premio: premioDe(c, n) });
+        const r = c.porNumero.get(n);
+        if (!r) throw new ErroHttp(404, faltaNoHistorico(c, n));
+        const i = c.resultados.indexOf(r);
+        return responder(res, 200, { ...r, primeiro: c.resultados[0].concurso, ultimo: ultimo.concurso, anterior: c.resultados[i - 1]?.concurso ?? null, seguinte: c.resultados[i + 1]?.concurso ?? null, premio: premioDe(c, n) });
       }
       case 'POST /v1/consulta': {
         const { dezenas } = await lerJson(req);
@@ -235,8 +240,8 @@ export function criarApi(ctx: () => Contexto, assinaturas: Assinaturas, cfg: Con
         if (!pl.premium && jogos.length > 10) throw new ErroHttp(403, 'no plano grátis, confira até 10 jogos por vez');
         if (jogos.length > 5000) throw new ErroHttp(400, 'no máximo 5000 jogos');
         if (jogos.some((j) => !Array.isArray(j) || j.length < 6 || j.length > 20 || j.some((d) => !Number.isInteger(d) || d < 1 || d > 60))) throw new ErroHttp(400, 'cada jogo deve ter de 6 a 20 dezenas de 1 a 60');
-        const r = c.resultados[n - 1];
-        if (!r) throw new ErroHttp(404, `concurso ${n} ainda não está no histórico`);
+        const r = c.porNumero.get(n);
+        if (!r) throw new ErroHttp(404, faltaNoHistorico(c, n));
         return responder(res, 200, { concurso: n, resultado: r.dezenas, acertos: conferir(jogos, r.dezenas) });
       }
       case 'POST /v1/webhooks/revenuecat': {

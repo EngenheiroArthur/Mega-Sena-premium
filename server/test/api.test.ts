@@ -12,6 +12,8 @@ import { criarApi } from '../src/api/server.ts';
 import { assinarToken } from '../src/auth/token.ts';
 import { atualizar } from '../src/results/atualizar.ts';
 import { deveBuscar } from '../src/results/agenda.ts';
+import { definirNumeracao } from '../src/results/numeracao.ts';
+import { consultar, cicloInverso } from '../src/studies/painel.ts';
 import { premioDe } from '../src/results/premio.ts';
 import type { Fonte, Resultado } from '../src/results/types.ts';
 
@@ -129,6 +131,38 @@ test('agenda: busca só depois do sorteio anunciado pela CAIXA', () => {
   assert.equal(deveBuscar(3096, prox, t('08/12/2026', 22)), false); // já gravado
   assert.equal(deveBuscar(3095, { concurso: 3096, data: '31/12/2026' }, t('08/01/2027', 10)), true); // virada de ano
   assert.equal(deveBuscar(3095, null, t('08/12/2026', 22)), false);
+});
+
+test('Mega da Virada: concurso especial é pulado sem conferir e o próximo regular entra', async () => {
+  const r = (n: number, d: number[], especial = false): Resultado => (especial ? { concurso: n, data: '31/12/2026', dezenas: d, especial } : { concurso: n, data: '05/01/2027', dezenas: d });
+  const virada = r(3, [10, 20, 30, 40, 50, 60], true);
+  const caixa: Fonte = { nome: 'caixa', latest: async () => r(4, [1, 2, 3, 4, 5, 9]), get: async (n) => (n === 3 ? virada : r(n, [1, 2, 3, 4, 5, 9])) };
+  let pediuVirada = false;
+  const conf: Fonte = { nome: 'f2', latest: async () => r(4, [1, 2, 3, 4, 5, 9]), get: async (n) => { if (n === 3) pediuVirada = true; return r(n, [1, 2, 3, 4, 5, 9]); } };
+  const hist = [r(1, [1, 2, 3, 4, 5, 6]), r(2, [1, 2, 3, 4, 5, 7])];
+  const rel = await atualizar(hist, caixa, [conf]);
+  assert.deepEqual(rel.adicionados, [4]);
+  assert.deepEqual(rel.especiais, [3]);
+  assert.equal(pediuVirada, false);
+  assert.deepEqual(hist.map((x) => x.concurso), [1, 2, 4]);
+  // depois do buraco a busca continua do último gravado
+  const rel2 = await atualizar(hist, caixa, [conf]);
+  assert.deepEqual(rel2.adicionados, []);
+});
+
+test('numeração com buraco: estatísticas mostram o número oficial do concurso', () => {
+  const hist = [[1, 2, 3, 4, 5, 6], [7, 8, 9, 10, 11, 12], [1, 2, 13, 14, 15, 16]];
+  definirNumeracao([2809, 2811, 2812]);
+  try {
+    assert.equal(consultar(hist, [7, 8]).ultimoConcurso, 2811);
+    assert.equal(consultar(hist, [1, 2]).ultimoConcurso, 2812);
+    assert.equal(cicloInverso(hist).inicio >= 2809, true);
+  } finally { definirNumeracao(null); }
+});
+
+test('agenda: não procura no dia da Mega da Virada', () => {
+  assert.equal(deveBuscar(3110, { concurso: 3111, data: '31/12/2026' }, { data: '31/12/2026', minuto: 22 * 60 }), false);
+  assert.equal(deveBuscar(3110, { concurso: 3111, data: '31/12/2026' }, { data: '01/01/2027', minuto: 9 * 60 }), true);
 });
 
 test('prêmio a partir da resposta da CAIXA', () => {

@@ -20,6 +20,7 @@ export function caixa(f: Fetch = fetch): Fonte {
     concurso: Number(j.numero),
     data: String(j.dataApuracao ?? ''),
     dezenas: (j.listaDezenas ?? j.dezenasSorteadasOrdemSorteio ?? []).map(Number),
+    especial: Number(j.indicadorConcursoEspecial) === 2,
   });
   return { nome: 'caixa', latest: async () => conv(await getJson(f, base)), get: async (n) => conv(await getJson(f, `${base}/${n}`)) };
 }

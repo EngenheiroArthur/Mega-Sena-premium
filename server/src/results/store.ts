@@ -4,7 +4,8 @@ import type { Resultado } from './types.ts';
 
 export async function carregar(path: string): Promise<Resultado[]> {
   const lista = JSON.parse(await readFile(path, 'utf8')) as Resultado[];
-  lista.forEach((r, i) => { if (r.concurso !== i + 1) throw new Error(`histórico fora de ordem na posição ${i + 1}`); });
+  // só concursos regulares: pode haver buraco na numeração (Mega da Virada fica de fora), mas nunca fora de ordem
+  lista.forEach((r, i) => { if (!Number.isInteger(r.concurso) || r.concurso < 1 || (i > 0 && r.concurso <= lista[i - 1].concurso) || r.especial) throw new Error(`histórico fora de ordem na posição ${i + 1}`); });
   return lista;
 }
 
