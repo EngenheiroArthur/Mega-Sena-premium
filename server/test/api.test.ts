@@ -127,7 +127,7 @@ test('agenda: busca só depois do sorteio anunciado pela CAIXA', () => {
   assert.equal(deveBuscar(3095, prox, t('08/12/2026', 20, 0)), false); // antes do sorteio
   assert.equal(deveBuscar(3095, prox, t('08/12/2026', 20, 30)), true);
   assert.equal(deveBuscar(3095, prox, t('09/12/2026', 9)), true); // fonte atrasada
-  assert.equal(deveBuscar(3095, prox, t('09/12/2026', 3)), false); // madrugada
+  assert.equal(deveBuscar(3095, prox, t('09/12/2026', 0, 30)), true); // sorteio que passou da meia-noite
   assert.equal(deveBuscar(3096, prox, t('08/12/2026', 22)), false); // já gravado
   assert.equal(deveBuscar(3095, { concurso: 3096, data: '31/12/2026' }, t('08/01/2027', 10)), true); // virada de ano
   assert.equal(deveBuscar(3095, null, t('08/12/2026', 22)), false);

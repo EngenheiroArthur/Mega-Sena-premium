@@ -20,7 +20,8 @@ const aaaammdd = (br: string) => br.split('/').reverse().join('');
  * Deve buscar resultado agora?
  * - já temos o concurso anunciado como próximo → não;
  * - dia do sorteio → sim, a partir das 20h30;
- * - sorteio já passou e o resultado ainda não entrou (fonte atrasada) → sim, das 7h à meia-noite;
+ * - sorteio já passou e o resultado ainda não entrou (fonte atrasada ou sorteio que passou da meia-noite,
+ *   como a Mega da Virada de 2025) → sim, a qualquer hora;
  * - antes do dia do sorteio → não.
  */
 export function deveBuscar(ultimoGravado: number, proximo: { concurso: number; data: string } | null | undefined, agora = agoraBrasilia()): boolean {
@@ -30,5 +31,5 @@ export function deveBuscar(ultimoGravado: number, proximo: { concurso: number; d
   if (hoje < dia) return false;
   // 31/12 = Mega da Virada (concurso especial, fora do app): não procura; no dia seguinte a CAIXA já informa o próximo regular
   if (hoje === dia) return !proximo.data.startsWith('31/12') && agora.minuto >= INICIO_BUSCA;
-  return agora.minuto >= 7 * 60;
+  return true;
 }
