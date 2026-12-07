@@ -12,6 +12,7 @@ import { criarApi } from '../src/api/server.ts';
 import { assinarToken } from '../src/auth/token.ts';
 import { atualizar } from '../src/results/atualizar.ts';
 import { deveBuscar } from '../src/results/agenda.ts';
+import { esperando } from '../src/results/estado.ts';
 import { premioDe } from '../src/results/premio.ts';
 import type { Fonte, Resultado } from '../src/results/types.ts';
 
@@ -57,6 +58,9 @@ test('código errado não entra; conta mostra o plano', async () => {
   assert.equal((await call('POST', '/v1/entrar', { codigo: 'NAOEXISTE' })).status, 401);
   assert.equal((await call('GET', '/v1/conta', undefined, premium)).json.premium, true);
   assert.equal((await call('GET', '/v1/conta', undefined, gratis)).json.premium, false);
+  assert.equal((await call('GET', '/v1/admin/atualizacao', undefined, gratis)).status, 403);
+  assert.equal((await call('GET', '/v1/admin/atualizacao')).status, 401);
+  assert.ok(Array.isArray((await call('GET', '/v1/admin/atualizacao', undefined, premium)).json.esperando));
 });
 
 test('filtros: só codinome e cobertura, nunca o nome real', async () => {
@@ -129,6 +133,20 @@ test('agenda: busca só depois do sorteio anunciado pela CAIXA', () => {
   assert.equal(deveBuscar(3096, prox, t('08/12/2026', 22)), false); // já gravado
   assert.equal(deveBuscar(3095, { concurso: 3096, data: '31/12/2026' }, t('08/01/2027', 10)), true); // virada de ano
   assert.equal(deveBuscar(3095, null, t('08/12/2026', 22)), false);
+});
+
+test('aviso da administração: o que está esperando e por quê', () => {
+  const prox = { concurso: 3096, data: '08/12/2026' };
+  const t = (data: string, h: number) => ({ data, minuto: h * 60 });
+  assert.deepEqual(esperando(null, 3095, prox, t('08/12/2026', 21)), []);
+  const e = esperando(null, 3095, prox, t('08/12/2026', 22));
+  assert.equal(e[0].concurso, 3096);
+  assert.match(e[0].motivo, /ainda não publicou/);
+  const est = { ultimaRodada: '', ultimoGravado: 3095, ultimoOficial: 3096, pendentes: [{ concurso: 3096, motivo: 'conferência indisponível: f2 404', desde: '08/12/2026 21:30' }] };
+  const e2 = esperando(est, 3095, prox, t('08/12/2026', 23));
+  assert.equal(e2.length, 1);
+  assert.match(e2[0].motivo, /conferência/);
+  assert.deepEqual(esperando(est, 3096, { concurso: 3097, data: '10/12/2026' }, t('09/12/2026', 9)), []);
 });
 
 test('prêmio a partir da resposta da CAIXA', () => {

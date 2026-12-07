@@ -10,6 +10,9 @@ export interface Painel { concurso: number; janela: number; dezenas: Dezena[]; c
 export interface Perfil { pares: number; impares: number; soma: number; primos: number; moldura: number; centro: number }
 export interface Atrasada { dezenas: number[]; atraso: number; recorde: number; vezes: number }
 export interface Premio { concurso: number; data: string; acumulou: boolean; faixas: { acertos: number; ganhadores: number; premio: number }[]; locais: string[]; ordem: number[]; arrecadado: number; proximo: { concurso: number; data: string; estimativa: number; acumulado?: number; especial?: number; local?: string } | null }
+/** aviso só da administração: resultado esperando e o motivo */
+export interface EstadoAtualizacao { ultimoGravado: number; proximo: { concurso: number; data: string } | null; ultimaRodada: string | null; esperando: { concurso: number; motivo: string; desde: string }[] }
+
 export interface ResultadoCompleto extends Resultado { primeiro: number; ultimo: number; premio: Premio }
 export interface Geral {
   concurso: number; data: string;
@@ -73,6 +76,7 @@ const local = {
   pergunta: (texto: string) => leve<RespostaPergunta>('pergunta', texto),
   uso: (_visitante: string, _aba: string) => Promise.resolve({ ok: true }),
   resumoUso: () => Promise.reject<ResumoUso>(new Error('só no servidor')),
+  atualizacao: () => Promise.reject<EstadoAtualizacao>(new Error('só no servidor')),
   historico: (ultimos: number) => leve<Sorteio[]>('historico', ultimos),
   consulta: (dezenas: number[]) => leve<Consulta>('consulta', dezenas),
   estudos: (janela: number | 'todos' = 50) => leve<Painel>('estudos', janela),
@@ -92,6 +96,7 @@ const servidor: typeof local = {
   pergunta: (texto) => req('POST', '/v1/pergunta', { texto }),
   uso: (visitante, aba) => req('POST', '/v1/uso', { visitante, aba }),
   resumoUso: () => req('GET', '/v1/uso'),
+  atualizacao: () => req('GET', '/v1/admin/atualizacao'),
   historico: (ultimos) => req('GET', `/v1/historico?ultimos=${ultimos}`),
   consulta: (dezenas) => req('POST', '/v1/consulta', { dezenas }),
   estudos: (janela = 50) => req('GET', `/v1/estudos?janela=${janela}`),

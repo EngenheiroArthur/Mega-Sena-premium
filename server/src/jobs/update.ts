@@ -8,6 +8,7 @@ import { carregar, salvar } from '../results/store.ts';
 import { caixa, segundaFonte, terceiraFonte, getJson } from '../results/fontes.ts';
 import { premioDe, paraLinha, type Premios } from '../results/premio.ts';
 import { atualizar } from '../results/atualizar.ts';
+import { gravarEstado } from '../results/estado.ts';
 
 const URL_CAIXA = 'https://servicebus2.caixa.gov.br/portaldeloterias/api/megasena';
 const path = process.argv[2] ?? fileURLToPath(new URL('../../data/resultados.json', import.meta.url));
@@ -32,5 +33,6 @@ for (const n of new Set([...faltando, ultimo])) {
   } catch (e) { premio[n] = 'erro: ' + (e as Error).message; }
 }
 await writeFile(arq + '.tmp', JSON.stringify(premios)); await rename(arq + '.tmp', arq);
+try { await gravarEstado(join(dirname(path), 'estado-atualizacao.json'), hist.at(-1)!.concurso, rel.ultimoOficial, rel.pendentes); } catch { /* só informativo */ }
 console.log(JSON.stringify({ historico: hist.length, ...rel, premio }));
 if (rel.pendentes.length) process.exitCode = 2;

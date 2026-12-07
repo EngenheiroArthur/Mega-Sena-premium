@@ -3,6 +3,7 @@ import { TermoTexto } from './Termo';
 import { useEffect, useState } from 'react';
 import { api, definirToken, temLogin, MODO_TESTE, type ResumoUso } from '../api';
 import { Aviso } from '../comum';
+import { CartaoAtualizacao } from './AvisoAdmin';
 
 const SUPORTE = 'lotericatanabi@gmail.com';
 const VANTAGENS = ['Todos os filtros exclusivos Pedras Preciosas', 'Fechamentos com garantia de quina e de quadra', 'Até 20 mil jogos por geração', 'Conferência sem limite', 'Sincronização entre celular, tablet e computador'];
@@ -42,6 +43,7 @@ export function Conta({ premium }: { premium: boolean }) {
           </>
         )}
       </div>
+      {prazo.admin && <CartaoAtualizacao />}
       {uso && <AcessosApp uso={uso} />}
       <div className="card ajuda">
         <h3 style={{ marginTop: 0 }}>Ajuda</h3>
