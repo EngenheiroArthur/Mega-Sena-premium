@@ -4,7 +4,7 @@ import { api, temLogin, type RespostaJogos, type Matriz } from '../api';
 import { Aviso, Mini, p2, TODAS, N, K, faixaPremio } from '../comum';
 import { sortear } from '../volante';
 import { Impressao } from './Impressao';
-import { EnviarCaixa } from './EnviarCaixa';
+import { EnviarCaixa, noComputador } from './EnviarCaixa';
 import { FiltroCoroa } from './FiltroCoroa';
 import { AnaliseEscolha } from './AnaliseEscolha';
 import { QuadroResumo } from './QuadroResumo';
@@ -461,7 +461,7 @@ function ProximoPasso({ copiar }: { copiar: () => Promise<void> }) {
       <small>O arquivo .txt fica no cartão de impressão, logo abaixo.</small>
       <div className="pp-botoes">
         <button className="pp imprimir" onClick={() => ir('passo-imprimir')}>🖨️ Imprimir nos volantes</button>
-        <button className="pp carrinho" onClick={() => ir('passo-carrinho')}>🛒 Enviar ao carrinho da CAIXA</button>
+        {noComputador() && <button className="pp carrinho" onClick={() => ir('passo-carrinho')}>🛒 Enviar ao carrinho da CAIXA</button>}
         <button className="pp copiar" onClick={() => copiar().then(() => { setCopiou(true); setTimeout(() => setCopiou(false), 2500); }).catch(() => ir('passo-imprimir'))}>{copiou ? '✔️ Copiado!' : '📋 Copiar os jogos'}</button>
         <button className="pp guardar" onClick={() => ir('passo-guardar')}>💾 Guardar</button>
       </div>
