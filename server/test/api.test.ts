@@ -99,6 +99,24 @@ test('atualizar: só aceita o concurso quando as duas fontes batem', async () =>
   assert.equal(rel.pendentes[0].concurso, 3);
 });
 
+test('atualizar: com três fontes basta uma conferência bater; divergência bloqueia', async () => {
+  const r = (n: number, d: number[]): Resultado => ({ concurso: n, data: '06/12/2026', dezenas: d });
+  const fonte = (nome: string, m: Record<number, Resultado>, ult: number): Fonte => ({ nome, latest: async () => m[ult], get: async (n) => { if (!m[n]) throw new Error('404'); return m[n]; } });
+  const caixa = fonte('caixa', { 2: r(2, [7, 8, 9, 10, 11, 12]) }, 2);
+  const atrasada = fonte('f2', {}, 1);
+  const ok = fonte('f3', { 2: r(2, [7, 8, 9, 10, 11, 12]) }, 2);
+  const errada = fonte('f3', { 2: r(2, [7, 8, 9, 10, 11, 13]) }, 2);
+  const h1 = [r(1, [1, 2, 3, 4, 5, 6])];
+  assert.deepEqual((await atualizar(h1, caixa, [atrasada, ok])).adicionados, [2]);
+  const h2 = [r(1, [1, 2, 3, 4, 5, 6])];
+  const rel2 = await atualizar(h2, caixa, [atrasada, errada]);
+  assert.deepEqual(rel2.adicionados, []);
+  assert.match(rel2.pendentes[0].motivo, /divergência/);
+  const h3 = [r(1, [1, 2, 3, 4, 5, 6])];
+  const rel3 = await atualizar(h3, caixa, [atrasada, fonte('f3', {}, 1)]);
+  assert.match(rel3.pendentes[0].motivo, /indisponível/);
+});
+
 test('prêmio a partir da resposta da CAIXA', () => {
   const p = premioDe({ numero: 3094, dataApuracao: '03/12/2026', acumulado: true, dezenasSorteadasOrdemSorteio: ['53', '09'], valorArrecadado: 65006334,
     listaRateioPremio: [{ faixa: 1, descricaoFaixa: '6 acertos', numeroDeGanhadores: 0, valorPremio: 0 }, { faixa: 2, descricaoFaixa: '5 acertos', numeroDeGanhadores: 98, valorPremio: 20333.05 }, { faixa: 3, descricaoFaixa: '4 acertos', numeroDeGanhadores: 5748, valorPremio: 495.23 }],
