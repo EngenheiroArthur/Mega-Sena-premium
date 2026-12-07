@@ -57,7 +57,9 @@ export function EnviarCaixa({ jogos }: { jogos: number[][] }) {
       {n > 100 && <p className="aviso">O site da CAIXA tem limite de apostas por carrinho e de valor por dia. Quando chegar no limite, a extensão para e avisa: pague o carrinho e clique em Continuar para mandar o resto.</p>}
       {grandes > 0 && <p className="erro">{grandes} {grandes === 1 ? 'jogo tem' : 'jogos têm'} quantidade de dezenas que o site não aceita (de 6 a 20).</p>}
       <div className="row" style={{ marginTop: 8 }}>
-        <button className="btn" disabled={!n || grandes > 0} onClick={() => window.open(enderecoCarrinho(jogos), '_blank', 'noopener')}>Enviar ao carrinho da CAIXA</button>
+        {n && !grandes
+          ? <a className="btn" style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center' }} href={enderecoCarrinho(jogos)} target="_blank" rel="noopener">Enviar ao carrinho da CAIXA</a>
+          : <button className="btn" disabled>Enviar ao carrinho da CAIXA</button>}
       </div>
       <p className="aviso">O app não vende nem registra apostas: ele só prepara os jogos. A aposta vale depois de paga no site oficial da CAIXA.</p>
     </div>
