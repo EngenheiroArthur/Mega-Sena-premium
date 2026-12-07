@@ -11,6 +11,7 @@ import { Assinaturas } from '../src/auth/assinaturas.ts';
 import { criarApi } from '../src/api/server.ts';
 import { assinarToken } from '../src/auth/token.ts';
 import { atualizar } from '../src/results/atualizar.ts';
+import { deveBuscar } from '../src/results/agenda.ts';
 import { premioDe } from '../src/results/premio.ts';
 import type { Fonte, Resultado } from '../src/results/types.ts';
 
@@ -115,6 +116,19 @@ test('atualizar: com três fontes basta uma conferência bater; divergência blo
   const h3 = [r(1, [1, 2, 3, 4, 5, 6])];
   const rel3 = await atualizar(h3, caixa, [atrasada, fonte('f3', {}, 1)]);
   assert.match(rel3.pendentes[0].motivo, /indisponível/);
+});
+
+test('agenda: busca só depois do sorteio anunciado pela CAIXA', () => {
+  const prox = { concurso: 3096, data: '08/12/2026' };
+  const t = (data: string, h: number, m = 0) => ({ data, minuto: h * 60 + m });
+  assert.equal(deveBuscar(3095, prox, t('07/12/2026', 21)), false); // véspera
+  assert.equal(deveBuscar(3095, prox, t('08/12/2026', 20, 0)), false); // antes do sorteio
+  assert.equal(deveBuscar(3095, prox, t('08/12/2026', 20, 30)), true);
+  assert.equal(deveBuscar(3095, prox, t('09/12/2026', 9)), true); // fonte atrasada
+  assert.equal(deveBuscar(3095, prox, t('09/12/2026', 3)), false); // madrugada
+  assert.equal(deveBuscar(3096, prox, t('08/12/2026', 22)), false); // já gravado
+  assert.equal(deveBuscar(3095, { concurso: 3096, data: '31/12/2026' }, t('08/01/2027', 10)), true); // virada de ano
+  assert.equal(deveBuscar(3095, null, t('08/12/2026', 22)), false);
 });
 
 test('prêmio a partir da resposta da CAIXA', () => {
