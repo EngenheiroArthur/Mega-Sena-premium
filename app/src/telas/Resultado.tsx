@@ -37,7 +37,7 @@ export function Resultado({ premium }: { premium: boolean }) {
       {r && <CartaoPremio p={r.premio} concurso={r.concurso} />}
       <div className="card">
         <h3 style={{ marginTop: 0 }}>Conferir meus jogos{r && r.concurso !== r.ultimo ? ` no concurso ${r.concurso}` : ''}</h3>
-        <p className="aviso">Um jogo por linha, com 6 a 20 dezenas. {premium ? 'Sem limite de jogos.' : 'Até 10 jogos no plano grátis.'}</p>
+        <p className="aviso">Um jogo por linha, com 6 a 20 dezenas. {premium ? 'Sem limite de jogos.' : 'Até 10 jogos no plano grátis.'} Para conferir uma aposta guardada, abra-a em Faça seu jogo › Minhas apostas e toque em <b>Conferir</b>, ao lado do Simular.</p>
         <textarea value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="05 12 23 34 45 56" />
         <div className="row" style={{ marginTop: 8 }}><button className="btn" onClick={conferir} disabled={!texto.trim()}>Conferir</button></div>
         {conf && <div className="jogos">{conf.jogos.map((j, i) => <div key={i} className="row"><Mini nums={j} on={conf.resultado} /><b style={{ color: conf.acertos[i] >= 4 ? 'var(--g)' : undefined }}>{conf.acertos[i] >= 4 ? `${faixaPremio(conf.acertos[i])}! ` : ''}{conf.acertos[i]} {conf.acertos[i] === 1 ? 'acerto' : 'acertos'}</b></div>)}</div>}
