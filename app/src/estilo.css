@@ -374,3 +374,12 @@ html{background:var(--bg)}
 .termo-assinatura{display:flex;align-items:center;gap:8px;color:var(--mut);font-size:12px;margin:0 0 8px}
 .termo-assinatura img{width:20px;height:20px;border-radius:5px}
 .aviso-admin{background:#c62828;color:#fff;text-align:left;display:grid;gap:4px}.aviso-admin small{font-weight:500;opacity:.9}
+/* Conferir aposta (ao lado do Simular) */
+.simular .btn.conferir{background:linear-gradient(#ffe27a,#ffc400);color:#0a2a17;font-weight:800}
+.simular .btn.conferir[aria-pressed=true]{box-shadow:0 0 0 2px var(--g)}
+.conferir-aposta{margin-top:12px;border:1px solid var(--line);border-radius:14px;padding:12px}.conferir-aposta h3{margin:0 0 8px}
+.conferir-contas{width:100%;margin:8px 0}.conferir-contas td:last-child{text-align:right}
+.conferencia-rapida{margin-top:14px;border-top:1px dashed var(--line);padding-top:10px}.conferencia-rapida summary{cursor:pointer;font-weight:700}
+.conferencia-rapida input{flex:1;min-width:200px}
+.nao-oficial{margin-top:10px;border:2px dashed var(--mut);border-radius:12px;padding:10px}.nao-oficial>b{text-transform:uppercase;letter-spacing:.04em;color:var(--mut)}
+.conferir-aposta .sim-faixas,.nao-oficial .sim-faixas{grid-template-columns:repeat(3,1fr)}

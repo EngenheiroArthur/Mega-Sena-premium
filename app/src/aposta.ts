@@ -97,11 +97,26 @@ export const frequencia = (jogos: number[][]) => { const f = Array(DEZ + 1).fill
 // ---- Minhas apostas (guardadas só neste aparelho) ----
 export interface ApostaSalva { nome: string; quando: string; cartao: number[]; meta: { total: number; fixas: number } | null; matriz: 'sena' | 'quina' | 'quadra'; tol: number; usarFiltros: boolean; jogos?: number[][] }
 const CHAVE = 'ntm-apostas';
-export const lerApostas = (): ApostaSalva[] => { try { return JSON.parse(localStorage.getItem(CHAVE) ?? '[]'); } catch { return []; } };
-export function salvarAposta(a: ApostaSalva): string | null {
-  const lista = [a, ...lerApostas().filter((x) => x.nome !== a.nome)].slice(0, 20);
-  try { localStorage.setItem(CHAVE, JSON.stringify(lista)); return null; }
-  catch { try { localStorage.setItem(CHAVE, JSON.stringify(lista.map((x, i) => (i ? { ...x, jogos: undefined } : x)))); return 'Guardei a montagem, mas os jogos antigos foram tirados para caber no aparelho.'; } catch { return 'Não consegui guardar neste aparelho.'; } }
+/** quantas apostas cada plano guarda (os jogos de cada aposta não têm limite) */
+export const LIMITE_APOSTAS = { gratis: 1, premium: 5 };
+// jogos guardados em texto curto: cada dezena vira 1 letra e os jogos são separados por vírgula
+// (7 letras por jogo: 20.000 jogos ocupam ~140 KB no aparelho)
+const ALFA = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwx';
+const compactar = (jogos: number[][]) => jogos.map((j) => j.map((d) => ALFA[d - 1]).join('')).join(',');
+const expandir = (t: string) => (t ? t.split(',').map((j) => [...j].map((c) => ALFA.indexOf(c) + 1)) : []);
+type Gravada = Omit<ApostaSalva, 'jogos'> & { jogos?: number[][]; j?: string };
+export const lerApostas = (): ApostaSalva[] => {
+  try {
+    return (JSON.parse(localStorage.getItem(CHAVE) ?? '[]') as Gravada[]).map(({ j, ...a }) => (j != null ? { ...a, jogos: expandir(j) } : a));
+  } catch { return []; }
+};
+/** Guarda a aposta (substitui a de mesmo nome). Devolve uma mensagem quando não deu certo ou quando algo ficou de fora. */
+export function salvarAposta(a: ApostaSalva, limite: number): string | null {
+  const outras = lerApostas().filter((x) => x.nome !== a.nome);
+  if (outras.length >= limite) return 'limite';
+  const gravar = (l: ApostaSalva[]) => localStorage.setItem(CHAVE, JSON.stringify(l.map(({ jogos, ...x }): Gravada => (jogos ? { ...x, j: compactar(jogos) } : x))));
+  try { gravar([a, ...outras]); return null; }
+  catch { try { gravar([{ ...a, jogos: undefined }, ...outras]); return `Não coube no aparelho: guardei só a montagem de "${a.nome}" (sem os jogos). Apague outra aposta ou use o arquivo .txt.`; } catch { return 'Não consegui guardar neste aparelho.'; } }
 }
 export const apagarAposta = (nome: string) => { try { localStorage.setItem(CHAVE, JSON.stringify(lerApostas().filter((x) => x.nome !== nome))); } catch { /* sem armazenamento */ } };
 
