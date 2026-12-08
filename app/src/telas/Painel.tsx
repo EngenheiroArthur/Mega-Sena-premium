@@ -89,6 +89,13 @@ export function Painel({ irJogos }: { irJogos: () => void }) {
       <h1>Painel Mega-Sena</h1>
       <p className="sub">Resultados e estatísticas atualizados automaticamente logo após cada sorteio da CAIXA. Concurso {g.concurso} · {g.data}</p>
 
+      {g.aguardando && (
+        <div className="card aguardando" role="status">
+          <b>Aguardando o resultado oficial do concurso {g.aguardando.concurso} ({g.aguardando.data}).</b>
+          <p className="aviso" style={{ margin: '4px 0 0' }}>O app atualiza sozinho assim que a CAIXA divulgar o resultado. Enquanto isso, o painel mostra o concurso {g.concurso}.</p>
+        </div>
+      )}
+
       {g.premio && <CartaoPremio p={g.premio} concurso={g.concurso} />}
 
       <div className="painel-topo">

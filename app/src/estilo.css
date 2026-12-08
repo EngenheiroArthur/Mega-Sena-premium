@@ -374,3 +374,4 @@ html{background:var(--bg)}
 .termo-assinatura{display:flex;align-items:center;gap:8px;color:var(--mut);font-size:12px;margin:0 0 8px}
 .termo-assinatura img{width:20px;height:20px;border-radius:5px}
 .aviso-admin{background:#c62828;color:#fff;text-align:left;display:grid;gap:4px}.aviso-admin small{font-weight:500;opacity:.9}
+.card.aguardando{border-left:4px solid var(--p);background:color-mix(in srgb,var(--p) 12%,transparent)}
