@@ -367,10 +367,12 @@ html{background:var(--bg)}
 .lv-cartao .lv-faixa{background:#050923;border-radius:12px;padding:14px 16px;display:flex;justify-content:center}
 .lv-cartao .lv-faixa img{width:100%;max-width:300px;height:auto}
 .lv-slogan{text-align:center;font-weight:700;color:var(--ink);margin:12px 0 6px}
-.lv-canais{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-@media(min-width:640px){.lv-canais{grid-template-columns:repeat(4,minmax(0,1fr))}}
-.lv-canais a{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border-radius:12px;background:var(--card);border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:700;font-size:14px}
-.lv-canais svg{width:18px;height:18px;color:var(--g)}
+.lv-canais{display:flex;flex-direction:column;gap:10px}
+.lv-canais a{display:flex;align-items:center;gap:14px;min-height:56px;padding:12px 16px;border-radius:12px;background:var(--card);border:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:15px}
+.lv-canais svg{width:22px;height:22px;flex:none;color:var(--g)}
+.lv-canais span{display:flex;flex-direction:column;min-width:0;line-height:1.3}
+.lv-canais b{font-weight:700}
+.lv-canais small{color:var(--mut);font-size:13px;overflow-wrap:anywhere}
 .termo-assinatura{display:flex;align-items:center;gap:8px;color:var(--mut);font-size:12px;margin:0 0 8px}
 .termo-assinatura img{width:20px;height:20px;border-radius:5px}
 .aviso-admin{background:#c62828;color:#fff;text-align:left;display:grid;gap:4px}.aviso-admin small{font-weight:500;opacity:.9}
