@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { escolha as escolhaGuardada, guardar } from '../escolha';
 import { api, temLogin, type RespostaJogos, type Matriz } from '../api';
-import { Aviso, Mini, p2, TODAS, N, K, faixaPremio } from '../comum';
+import { Aviso, Mini, p2, TODAS, N, K, faixaPremio, useFixarToque } from '../comum';
 import { sortear } from '../volante';
 import { Impressao } from './Impressao';
 import { EnviarCaixa, noComputador } from './EnviarCaixa';
@@ -129,6 +129,7 @@ export function Jogos({ premium, irConta }: { premium: boolean; irConta: () => v
   const sugestoes = valorBolso > 0 ? sugestoesOrcamento(valorBolso) : [];
   const marcadas = fixas.length + variaveis.length;
   const lotado = !!meta && marcadas >= meta.total;
+  const fixar = useFixarToque();
   const toque = (i: number) => {
     const e = cartao[i], novo = e === modo ? 0 : modo;
     if (meta && e === 0 && novo !== 0 && marcadas >= meta.total) { setAvisoPainel(`Você escolheu jogar com ${meta.total} dezenas. Desmarque uma para marcar outra.`); return; }
@@ -290,7 +291,7 @@ export function Jogos({ premium, irConta }: { premium: boolean; irConta: () => v
         </div>
         <div className="dezenas-area">
         <div className="cartao-col">
-        <div className="balls b60">{cartao.map((e, i) => <button key={i} className={`ball ${e === 1 ? 'fixa' : e === 2 ? 'var' : 'fora'}${e === 0 && lotado ? ' travada' : ''}`} aria-pressed={e !== 0} aria-disabled={e === 0 && lotado} aria-label={`${p2(i + 1)}: ${e === 1 ? 'fixa' : e === 2 ? 'variável' : 'fora'}`} onClick={() => toque(i)}>{p2(i + 1)}</button>)}</div>
+        <div className="balls b60">{cartao.map((e, i) => <button key={i} className={`ball ${e === 1 ? 'fixa' : e === 2 ? 'var' : 'fora'}${e === 0 && lotado ? ' travada' : ''}`} aria-pressed={e !== 0} aria-disabled={e === 0 && lotado} aria-label={`${p2(i + 1)}: ${e === 1 ? 'fixa' : e === 2 ? 'variável' : 'fora'}`} onClick={(ev) => { fixar(ev.currentTarget); toque(i); }}>{p2(i + 1)}</button>)}</div>
         {mostrador()}
         </div>
         <div className="painel-num" aria-label="Painel numérico">

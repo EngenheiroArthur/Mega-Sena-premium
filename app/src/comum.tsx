@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 export const p2 = (n: number) => String(n).padStart(2, '0');
 export function Mini({ nums, on = [], fx = [] }: { nums: number[]; on?: number[]; fx?: number[] }) {
   return <span className="mini">{nums.map((n) => <i key={n} className={fx.includes(n) ? 'fx' : on.includes(n) ? 'on' : ''}>{p2(n)}</i>)}</span>;
@@ -7,3 +8,26 @@ export const Aviso = () => <p className="aviso">Os estudos e filtros reduzem a q
 export const N = 60, K = 6;
 export const TODAS = Array.from({ length: N }, (_, i) => i + 1);
 export const faixaPremio = (a: number) => (a === 6 ? 'Sena' : a === 5 ? 'Quina' : a === 4 ? 'Quadra' : `${a} ${a === 1 ? 'acerto' : 'acertos'}`);
+
+/** Mantém parado na tela o botão que a pessoa tocou quando o conteúdo acima dele muda de altura
+ *  (no celular o quadro "Saíram juntas?" cresce e encolhe a cada toque e a tela pulava para cima e para baixo).
+ *  Vale por alguns segundos após o toque (a consulta ao servidor chega depois); se a pessoa rolar, solta. */
+export function useFixarToque() {
+  const ancora = useRef<{ el: Element; top: number; ate: number } | null>(null);
+  useEffect(() => {
+    const ajustar = () => {
+      const a = ancora.current;
+      if (!a) return;
+      if (Date.now() > a.ate || !a.el.isConnected) { ancora.current = null; return; }
+      const d = a.el.getBoundingClientRect().top - a.top;
+      if (Math.abs(d) > 0.5) window.scrollBy(0, d);
+    };
+    const soltar = () => { ancora.current = null; };
+    const ro = new ResizeObserver(ajustar);
+    ro.observe(document.body);
+    window.addEventListener('touchmove', soltar, { passive: true });
+    window.addEventListener('wheel', soltar, { passive: true });
+    return () => { ro.disconnect(); window.removeEventListener('touchmove', soltar); window.removeEventListener('wheel', soltar); };
+  }, []);
+  return (el: Element) => { ancora.current = { el, top: el.getBoundingClientRect().top, ate: Date.now() + 5000 }; };
+}

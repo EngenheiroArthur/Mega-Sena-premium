@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api, type Consulta, type Painel } from '../api';
-import { Mini, p2, N, K } from '../comum';
+import { Mini, p2, N, K, useFixarToque } from '../comum';
 import { escolha, guardar, marcadas, limite, MAX_APOSTA } from '../escolha';
 
 const NOMES: Record<number, string> = { 1: 'Dezena', 2: 'Dupla (duque)', 3: 'Trio', 4: 'Quadra', 5: 'Quina', 6: 'Sena' };
@@ -41,6 +41,7 @@ export function Estudos({ premium, irConta, irJogos }: { premium: boolean; irCon
     api.consulta(sel).then((c) => { if (vivo) setComp(c); }).catch((e) => setErro(e.message));
     return () => { vivo = false; };
   }, [sel]);
+  const fixar = useFixarToque();
   const alternar = (d: number) => {
     const lim = limite(), travado = !!escolha().meta;
     if (!sel.includes(d) && sel.length >= lim) {
@@ -113,7 +114,7 @@ export function Estudos({ premium, irConta, irJogos }: { premium: boolean; irCon
         <div className="volante-cab"><b>Mega-Sena</b><small>presença nos últimos {p.janela === p.concurso ? 'todos os' : p.janela} jogos</small></div>
         <div className="volante-grid">
         {[...p.dezenas].sort((a, b) => a.dezena - b.dezena).map((d) => (
-          <button key={d.dezena} className={`dz ${faixa((100 * d.recentes) / p.janela)} ${sel.includes(d.dezena) ? 'sel' : ''}`} aria-pressed={sel.includes(d.dezena)} onClick={() => alternar(d.dezena)}>
+          <button key={d.dezena} className={`dz ${faixa((100 * d.recentes) / p.janela)} ${sel.includes(d.dezena) ? 'sel' : ''}`} aria-pressed={sel.includes(d.dezena)} onClick={(e) => { fixar(e.currentTarget); alternar(d.dezena); }}>
             <strong>{p2(d.dezena)}</strong>
             <span className="tags">
               {d.faltaNoCiclo && !p.ciclo.fechouAgora && <span className="tag c">C</span>}
