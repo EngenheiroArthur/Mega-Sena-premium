@@ -29,7 +29,20 @@ const NIVEIS = [
   { tol: 3, rei: 'Rainha Luana', nome: 'Suave', texto: 'O jogo pode reprovar em até 3 pedras. Corte mais leve, sobram mais jogos.' },
 ];
 
+/** Por que o fechamento reduzido / sob medida está travado: sem login, ou código sem Premium (ou vencido). */
+function AvisoTrava({ irConta }: { irConta: () => void }) {
+  return (
+    <p className="aviso premium-aviso" role="status">
+      {temLogin()
+        ? <>🔒 O fechamento reduzido (quina e quadra) e a garantia sob medida são do Premium, e o seu acesso atual não é Premium ou já venceu. Fale com a lotérica para renovar o código.</>
+        : <>🔒 O fechamento reduzido (quina e quadra) e a garantia sob medida são do Premium. Você ainda não entrou com o seu código de convite neste aparelho.</>}
+      {' '}<button className="btn peq" onClick={irConta}>{temLogin() ? 'Ver minha conta' : 'Entrar com o código'}</button>
+    </p>
+  );
+}
+
 export function Jogos({ premium, irConta }: { premium: boolean; irConta: () => void }) {
+  const [travado, setTravado] = useState(false);
   // a escolha fica guardada fora da tela: trocar de menu (ou marcar em Estatística e dados) não perde nada
   const [cartao, setCartao] = useState<Estado[]>(() => escolhaGuardada().cartao);
   const [modo, setModo] = useState<Estado>(2);
@@ -329,13 +342,14 @@ export function Jogos({ premium, irConta }: { premium: boolean; irConta: () => v
         <h2 className="passo">2. Fechamento: qual garantia você quer?</h2>
         <div className="opcoes">
           {MATRIZES.map((m) => (
-            <button key={m.id} className={`opcao ${matriz === m.id ? 'on' : ''}`} aria-pressed={matriz === m.id} disabled={m.premium && !premium} onClick={() => setMatriz(m.id)}>
-              <b>{m.nome}{m.premium && !premium ? ' · Premium' : ''}</b>
+            <button key={m.id} className={`opcao ${matriz === m.id ? 'on' : ''}${m.premium && !premium ? ' bloq' : ''}`} aria-pressed={matriz === m.id} aria-disabled={m.premium && !premium} onClick={() => { if (m.premium && !premium) setTravado(true); else { setMatriz(m.id); setTravado(false); } }}>
+              <b>{m.premium && !premium ? '🔒 ' : ''}{m.nome}{m.premium && !premium ? ' · Premium' : ''}</b>
               <span>{m.desc}</span>
               {matriz === m.id && !problema && <span className="qtd">{m.id === 'sena' ? `${fmt(completo)} jogos` : 'quantidade calculada ao gerar'}</span>}
             </button>
           ))}
         </div>
+        {travado && !premium && <AvisoTrava irConta={irConta} />}
         <details className="sob-medida">
           <summary>🎯 Garantia sob medida <small>(avançado{!premium ? ' · Premium' : ''})</small></summary>
           <p className="aviso">Você escolhe a garantia e o app monta poucos jogos que a asseguram. Funciona com {SOB_MIN} a {SOB_MAX} dezenas e não usa o corte das Pedras.</p>
@@ -344,6 +358,7 @@ export function Jogos({ premium, irConta }: { premium: boolean; irConta: () => v
             <label>se acertar <select value={sobCond} onChange={(e) => setSobCond(Number(e.target.value))}>{[4, 5, 6].filter((v) => v >= sobGar).map((v) => <option key={v} value={v}>{v}</option>)}</select> entre as minhas {marcadas}</label>
           </div>
           <button className="btn" disabled={!premium || !!problema || marcadas < SOB_MIN || marcadas > SOB_MAX || sobProg !== null} onClick={gerarSob}>{sobProg !== null ? `Montando… ${Math.round(sobProg * 100)}%` : 'Gerar sob medida'}</button>
+          {!premium && <AvisoTrava irConta={irConta} />}
           {(marcadas > SOB_MAX || (marcadas > 0 && marcadas < SOB_MIN)) && <small className="erro">Para a garantia sob medida, use de {SOB_MIN} a {SOB_MAX} dezenas.</small>}
         </details>
       </div>

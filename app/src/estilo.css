@@ -260,7 +260,7 @@ details.termo summary{cursor:pointer;font-weight:700;min-height:32px}
 .nav button{line-height:1.1;text-align:center}
 .nav button.destaque{background:linear-gradient(#ffe27a,#ffc400);color:#0a2a17;font-weight:800;border-radius:14px;margin:4px 2px;min-height:52px;box-shadow:0 0 14px rgba(255,214,0,.45)}
 .nav button.destaque[aria-current=page]{color:#0a2a17;outline:2px solid #fff}
-.seg button.bloq{opacity:.55}
+.seg button.bloq,.opcao.bloq{opacity:.55}
 .premium-aviso{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 /* Estatística e dados: quadro no formato do volante (5 x 5, 01 a 25) */
 .volante-cab{display:flex;justify-content:space-between;align-items:baseline;gap:8px;background:linear-gradient(90deg,#0d7a48,#22b36b);color:#fff;border-radius:14px 14px 0 0;padding:8px 12px}
