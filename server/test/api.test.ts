@@ -162,6 +162,16 @@ test('aviso dos clientes no Painel: só com resultado atrasado', () => {
   assert.equal(aguardandoOficial(3096, prox, { data: '09/12/2026', minuto: 8 * 60 }), null);
 });
 
+test('atualizar: "último" da CAIXA atrasado, mas o concurso seguinte já existe', async () => {
+  const r = (n: number, d: number[]): Resultado => ({ concurso: n, data: '08/12/2026', dezenas: d });
+  const m: Record<number, Resultado> = { 2: r(2, [1, 2, 3, 4, 5, 7]), 3: r(3, [1, 2, 3, 4, 5, 8]) };
+  const caixa: Fonte = { nome: 'caixa', latest: async () => m[2], get: async (n) => { if (!m[n]) throw new Error('404'); return m[n]; } };
+  const hist = [r(1, [1, 2, 3, 4, 5, 6])];
+  const rel = await atualizar(hist, caixa, [caixa]);
+  assert.deepEqual(rel.adicionados, [2, 3]);
+  assert.equal(rel.ultimoOficial, 3);
+});
+
 test('prêmio a partir da resposta da CAIXA', () => {
   const p = premioDe({ numero: 3094, dataApuracao: '03/12/2026', acumulado: true, dezenasSorteadasOrdemSorteio: ['53', '09'], valorArrecadado: 65006334,
     listaRateioPremio: [{ faixa: 1, descricaoFaixa: '6 acertos', numeroDeGanhadores: 0, valorPremio: 0 }, { faixa: 2, descricaoFaixa: '5 acertos', numeroDeGanhadores: 98, valorPremio: 20333.05 }, { faixa: 3, descricaoFaixa: '4 acertos', numeroDeGanhadores: 5748, valorPremio: 495.23 }],
