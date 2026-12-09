@@ -17,6 +17,7 @@ import { preparar, gerar, ErroPedido, DESCRICAO, type PedidoJogos, type Resposta
 import { ContadorUso, ABAS } from './uso.ts';
 import { perguntar, EXEMPLOS } from '../studies/pergunta.ts';
 import { venceu, type Contexto } from './contexto.ts';
+import { lerEstado, esperando, aguardandoOficial } from '../results/estado.ts';
 import { ipDe, Limitador, LIMITES_PADRAO, type Limites } from './limites.ts';
 
 export interface Config {
@@ -32,6 +33,8 @@ export interface Config {
   pastaMatrizes?: string;
   /** arquivo do contador de uso anônimo (sem ele, conta só em memória) */
   arquivoUso?: string;
+  /** estado da última atualização de resultados (aviso da administração) */
+  arquivoEstado?: string;
   /** limites contra abuso (padrão: LIMITES_PADRAO) */
   limites?: Partial<Limites>;
 }
@@ -130,7 +133,7 @@ export function criarApi(ctx: () => Contexto, assinaturas: Assinaturas, cfg: Con
         return responder(res, 200, c.resultados.slice(desde - 1, desde - 1 + 500));
       }
       case 'GET /v1/painel':
-        return responder(res, 200, { ...geral(c.hist, ultimo.concurso, ultimo.data), premio: premioDe(c, ultimo.concurso) });
+        return responder(res, 200, { ...geral(c.hist, ultimo.concurso, ultimo.data), premio: premioDe(c, ultimo.concurso), aguardando: aguardandoOficial(ultimo.concurso, c.premios.proximo) });
       case 'GET /v1/resultado': {
         const n = Number(url.searchParams.get('concurso') ?? ultimo.concurso) || ultimo.concurso;
         const r = c.resultados[n - 1];
@@ -184,6 +187,12 @@ export function criarApi(ctx: () => Contexto, assinaturas: Assinaturas, cfg: Con
       case 'GET /v1/uso': {
         if (!ehAdmin(usuario(req, true))) throw new ErroHttp(403, 'só para a administração');
         return responder(res, 200, uso.resumo());
+      }
+      case 'GET /v1/admin/atualizacao': {
+        // aviso só para a administração: resultado esperando e o motivo
+        if (!ehAdmin(usuario(req, true))) throw new ErroHttp(403, 'só para a administração');
+        const estado = cfg.arquivoEstado ? await lerEstado(cfg.arquivoEstado) : null;
+        return responder(res, 200, { ultimoGravado: ultimo.concurso, proximo: c.premios.proximo, ultimaRodada: estado?.ultimaRodada ?? null, esperando: esperando(estado, ultimo.concurso, c.premios.proximo) });
       }
       case 'GET /v1/conta': {
         const u = usuario(req, true)!;

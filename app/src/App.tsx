@@ -9,6 +9,7 @@ import { Filtros } from './telas/Filtros';
 import { Jogos } from './telas/Jogos';
 import { Conta } from './telas/Conta';
 import { TermoAceite } from './telas/Termo';
+import { AvisoAdmin } from './telas/AvisoAdmin';
 
 type Aba = 'painel' | 'pergunte' | 'resultado' | 'estudos' | 'filtros' | 'jogos' | 'conta';
 const ICONES: Record<Aba, string> = {
@@ -77,6 +78,7 @@ export function App() {
           </button>
         ))}
       </nav>
+      <AvisoAdmin />
       {nova && <div className="versao-nova" role="status">Há uma versão nova do app. <button className="link" onClick={() => location.reload()}>Atualizar agora</button></div>}
       <main className={aba === 'jogos' ? 'largo' : undefined}>
         {aba === 'painel' && <Painel irJogos={() => setAba('jogos')} />}

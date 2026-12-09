@@ -11,6 +11,8 @@ import { Assinaturas } from '../src/auth/assinaturas.ts';
 import { criarApi } from '../src/api/server.ts';
 import { assinarToken } from '../src/auth/token.ts';
 import { atualizar } from '../src/results/atualizar.ts';
+import { deveBuscar } from '../src/results/agenda.ts';
+import { esperando, aguardandoOficial } from '../src/results/estado.ts';
 import { premioDe } from '../src/results/premio.ts';
 import type { Fonte, Resultado } from '../src/results/types.ts';
 
@@ -56,6 +58,9 @@ test('código errado não entra; conta mostra o plano', async () => {
   assert.equal((await call('POST', '/v1/entrar', { codigo: 'NAOEXISTE' })).status, 401);
   assert.equal((await call('GET', '/v1/conta', undefined, premium)).json.premium, true);
   assert.equal((await call('GET', '/v1/conta', undefined, gratis)).json.premium, false);
+  assert.equal((await call('GET', '/v1/admin/atualizacao', undefined, gratis)).status, 403);
+  assert.equal((await call('GET', '/v1/admin/atualizacao')).status, 401);
+  assert.ok(Array.isArray((await call('GET', '/v1/admin/atualizacao', undefined, premium)).json.esperando));
 });
 
 test('filtros: só codinome e cobertura, nunca o nome real', async () => {
@@ -97,6 +102,74 @@ test('atualizar: só aceita o concurso quando as duas fontes batem', async () =>
   const rel = await atualizar(hist, fonte('caixa', { 2: r(2, [7, 8, 9, 10, 11, 12]), 3: r(3, [1, 2, 3, 4, 5, 7]) }, 3), fonte('f2', { 2: r(2, [7, 8, 9, 10, 11, 12]), 3: r(3, [1, 2, 3, 4, 5, 8]) }, 3));
   assert.deepEqual(rel.adicionados, [2]);
   assert.equal(rel.pendentes[0].concurso, 3);
+});
+
+test('atualizar: com três fontes basta uma conferência bater; divergência bloqueia', async () => {
+  const r = (n: number, d: number[]): Resultado => ({ concurso: n, data: '06/12/2026', dezenas: d });
+  const fonte = (nome: string, m: Record<number, Resultado>, ult: number): Fonte => ({ nome, latest: async () => m[ult], get: async (n) => { if (!m[n]) throw new Error('404'); return m[n]; } });
+  const caixa = fonte('caixa', { 2: r(2, [7, 8, 9, 10, 11, 12]) }, 2);
+  const atrasada = fonte('f2', {}, 1);
+  const ok = fonte('f3', { 2: r(2, [7, 8, 9, 10, 11, 12]) }, 2);
+  const errada = fonte('f3', { 2: r(2, [7, 8, 9, 10, 11, 13]) }, 2);
+  const h1 = [r(1, [1, 2, 3, 4, 5, 6])];
+  assert.deepEqual((await atualizar(h1, caixa, [atrasada, ok])).adicionados, [2]);
+  const h2 = [r(1, [1, 2, 3, 4, 5, 6])];
+  const rel2 = await atualizar(h2, caixa, [atrasada, errada]);
+  assert.deepEqual(rel2.adicionados, []);
+  assert.match(rel2.pendentes[0].motivo, /divergência/);
+  const h3 = [r(1, [1, 2, 3, 4, 5, 6])];
+  const rel3 = await atualizar(h3, caixa, [atrasada, fonte('f3', {}, 1)]);
+  assert.match(rel3.pendentes[0].motivo, /indisponível/);
+});
+
+test('agenda: busca só depois do sorteio anunciado pela CAIXA', () => {
+  const prox = { concurso: 3096, data: '08/12/2026' };
+  const t = (data: string, h: number, m = 0) => ({ data, minuto: h * 60 + m });
+  assert.equal(deveBuscar(3095, prox, t('07/12/2026', 21)), false); // véspera
+  assert.equal(deveBuscar(3095, prox, t('08/12/2026', 20, 0)), false); // antes do sorteio
+  assert.equal(deveBuscar(3095, prox, t('08/12/2026', 20, 30)), true);
+  assert.equal(deveBuscar(3095, prox, t('09/12/2026', 9)), true); // fonte atrasada
+  assert.equal(deveBuscar(3095, prox, t('09/12/2026', 0, 30)), true); // sorteio que passou da meia-noite
+  assert.equal(deveBuscar(3096, prox, t('08/12/2026', 22)), false); // já gravado
+  assert.equal(deveBuscar(3095, { concurso: 3096, data: '31/12/2026' }, t('08/01/2027', 10)), true); // virada de ano
+  assert.equal(deveBuscar(3095, null, t('08/12/2026', 22)), false);
+});
+
+test('aviso da administração: o que está esperando e por quê', () => {
+  const prox = { concurso: 3096, data: '08/12/2026' };
+  const t = (data: string, h: number) => ({ data, minuto: h * 60 });
+  assert.deepEqual(esperando(null, 3095, prox, t('08/12/2026', 22)), []); // antes do horário-limite (22h30)
+  const e = esperando(null, 3095, prox, t('08/12/2026', 23));
+  assert.equal(e[0].concurso, 3096);
+  assert.equal(e[0].alerta, true);
+  assert.match(e[0].motivo, /ainda não publicou/);
+  const est = { ultimaRodada: '', ultimoGravado: 3095, ultimoOficial: 3096, pendentes: [{ concurso: 3096, motivo: 'conferência indisponível: f2 404', desde: '08/12/2026 21:30' }] };
+  assert.equal(esperando(est, 3095, prox, t('08/12/2026', 21, )) [0].alerta, false); // aparece só na Conta
+  const e2 = esperando(est, 3095, prox, t('08/12/2026', 23));
+  assert.equal(e2.length, 1);
+  assert.equal(e2[0].alerta, true);
+  assert.match(e2[0].motivo, /conferência/);
+  const div = { ...est, pendentes: [{ concurso: 3096, motivo: 'divergência: caixa 1 2 3 x f2 1 2 4', desde: '08/12/2026 21:00' }] };
+  assert.equal(esperando(div, 3095, prox, t('08/12/2026', 21))[0].alerta, true); // problema: acende na hora
+  assert.deepEqual(esperando(est, 3096, { concurso: 3097, data: '10/12/2026' }, t('09/12/2026', 9)), []);
+});
+
+test('aviso dos clientes no Painel: só com resultado atrasado', () => {
+  const prox = { concurso: 3096, data: '08/12/2026' };
+  assert.equal(aguardandoOficial(3095, prox, { data: '08/12/2026', minuto: 21 * 60 }), null);
+  assert.deepEqual(aguardandoOficial(3095, prox, { data: '08/12/2026', minuto: 22 * 60 + 30 }), prox);
+  assert.deepEqual(aguardandoOficial(3095, prox, { data: '09/12/2026', minuto: 8 * 60 }), prox);
+  assert.equal(aguardandoOficial(3096, prox, { data: '09/12/2026', minuto: 8 * 60 }), null);
+});
+
+test('atualizar: "último" da CAIXA atrasado, mas o concurso seguinte já existe', async () => {
+  const r = (n: number, d: number[]): Resultado => ({ concurso: n, data: '08/12/2026', dezenas: d });
+  const m: Record<number, Resultado> = { 2: r(2, [1, 2, 3, 4, 5, 7]), 3: r(3, [1, 2, 3, 4, 5, 8]) };
+  const caixa: Fonte = { nome: 'caixa', latest: async () => m[2], get: async (n) => { if (!m[n]) throw new Error('404'); return m[n]; } };
+  const hist = [r(1, [1, 2, 3, 4, 5, 6])];
+  const rel = await atualizar(hist, caixa, [caixa]);
+  assert.deepEqual(rel.adicionados, [2, 3]);
+  assert.equal(rel.ultimoOficial, 3);
 });
 
 test('prêmio a partir da resposta da CAIXA', () => {
