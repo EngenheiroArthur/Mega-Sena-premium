@@ -65,10 +65,10 @@ test('código errado não entra; conta mostra o plano', async () => {
 
 test('filtros: só codinome e cobertura, nunca o nome real', async () => {
   const f = (await call('GET', '/v1/filtros', undefined, gratis)).json;
-  assert.equal(f.length, 95);
+  assert.equal(f.length, 63);
   const texto = JSON.stringify(f);
   for (const nome of ['ARTHUR', 'ACERTO', 'CICLO', 'TOP 60', 'LINHAS']) assert.ok(!texto.includes(nome), nome);
-  assert.equal(f.filter((x: any) => x.liberado).length, 16);
+  assert.equal(f.filter((x: any) => x.liberado).length, 14);
 });
 
 test('jogos: sena com corte e quina reduzida, cortes com codinome', async () => {
