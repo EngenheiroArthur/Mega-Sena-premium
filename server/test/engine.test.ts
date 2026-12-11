@@ -90,7 +90,7 @@ test('faixa automática das linhas pelo tamanho (97,5%)', () => {
   assert.deepEqual([1, 3, 4, 7, 8, 14, 15, 22, 23, 33].map((n) => maxPorTamanho(n, 0.975)), [1, 1, 2, 2, 3, 3, 4, 4, 5, 5]);
   const f = parseClg(clg2025); autoUpdate(f, R, base, { linhasAuto: 0.975 });
   const l = (nome: string) => f.find((x) => x.name === nome)!;
-  for (const nome of ['L01', 'L02', 'L03', 'L04', 'CICLO']) assert.equal(l(nome).max, maxPorTamanho(l(nome).nums!.length, 0.975));
+  for (const nome of ['L01', 'L02', 'L03', 'L04', 'CICLO', 'MEDIA ZERO']) assert.equal(l(nome).max, maxPorTamanho(l(nome).nums!.length, 0.975));
 });
 
 import { matrizCobertura, matrizRapida, confereCobertura, fechar } from '../src/engine/fechamento.ts';

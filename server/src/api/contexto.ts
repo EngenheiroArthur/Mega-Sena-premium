@@ -7,7 +7,7 @@ import type { Premios } from '../results/premio.ts';
 import { parseClg, autoUpdate, type Filter, type AcertosBase } from '../filters/clg.ts';
 import { assignCodenames, publicView, slug, type Codenames, type PublicFilter } from '../filters/public.ts';
 
-/** faixa automática nas linhas (L01–L04) e no ciclo, pela chance de cada tamanho de grupo */
+/** faixa automática nas linhas (L01–L04), no ciclo e na média zero, pela chance de cada tamanho de grupo */
 export const LINHAS_AUTO = 0.975;
 
 export interface Contexto {
