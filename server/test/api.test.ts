@@ -65,7 +65,7 @@ test('código errado não entra; conta mostra o plano', async () => {
 
 test('filtros: só codinome e cobertura, nunca o nome real', async () => {
   const f = (await call('GET', '/v1/filtros', undefined, gratis)).json;
-  assert.equal(f.length, 63);
+  assert.equal(f.length, 55);
   const texto = JSON.stringify(f);
   for (const nome of ['ARTHUR', 'ACERTO', 'CICLO', 'TOP 60', 'LINHAS']) assert.ok(!texto.includes(nome), nome);
   assert.equal(f.filter((x: any) => x.liberado).length, 14);

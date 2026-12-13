@@ -107,7 +107,7 @@ export function gerar(pr: Preparado, filtros: Filter[], hist: ReadonlyArray<read
   let cortes: CorteFiltro[] | undefined, cortesAmostra: boolean | undefined;
   if (pr.usarFiltros) {
     const b = baseCortes(pr, pura, aleatorio), off = new Set(pr.off);
-    cortes = filtros.filter((f) => f.kind !== 'other' && !off.has(f.name)).map((f) => {
+    cortes = filtros.filter((f) => f.kind !== 'other' && !off.has(f.name) && !f.semEfeito).map((f) => {
       const C1 = compile([f], hist);
       let r = 0; for (const j of b.base) if (reprova(C1, j, cnt)) r++;
       return { nome: f.name, kind: f.kind, reprovados: r, base: b.base.length };
