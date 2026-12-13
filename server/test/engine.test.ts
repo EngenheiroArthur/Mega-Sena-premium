@@ -9,6 +9,8 @@ import { backtest } from '../src/studies/backtest.ts';
 const url = (p: string) => new URL(p, import.meta.url);
 const R: number[][] = JSON.parse(readFileSync(url('../data/resultados.json'), 'utf8')).map((r: any) => r.dezenas);
 const base = JSON.parse(readFileSync(url('../data/acertos-base.json'), 'utf8'));
+// base da planilha "Cálculo acerto" do Arthur (2.650 concursos): é a que o COLOGA usou nos .clg de referência
+const BASE_COLOGA = { ref: 2650, rows: [[0, 1325, 1373], [1, 990, 1040], [2, 230, 261], [3, 22, 33], [4, 0, 2], [5, 0, 1], [6, 0, 0]] as Array<[number, number, number]> };
 const clgVirada = readFileSync(url('./mega-virada-2024.clg'), 'latin1');
 const clg2025 = readFileSync(url('../data/filtros.clg'), 'latin1');
 
@@ -40,7 +42,7 @@ test('gerador sem filtros percorre todas as combinações', () => {
 
 test('grupos automáticos reproduzem o .clg do COLOGA da Mega da Virada (concurso 2809)', () => {
   const orig = parseClg(clgVirada), f = parseClg(clgVirada);
-  autoUpdate(f, R.slice(0, 2809), base);
+  autoUpdate(f, R.slice(0, 2809), BASE_COLOGA);
   const H = R.slice(0, 2809), v60 = (ns: number[]) => ns.map((d) => H.slice(-60).filter((s) => s.includes(d)).length).sort((a, b) => a - b);
   for (let i = 0; i < f.length; i++) {
     // TOP/DOW 60: o desempate é nosso (vezes nos últimos 100, depois atraso); confere que o ranking por frequência é o mesmo
@@ -51,14 +53,35 @@ test('grupos automáticos reproduzem o .clg do COLOGA da Mega da Virada (concurs
 
 test('grupos automáticos reproduzem o mega 2025.clg (concurso 3071), TOP/DOW 60 do concurso 2954', () => {
   const orig = parseClg(clg2025), f = parseClg(clg2025);
-  autoUpdate(f, R.slice(0, 3071), base);
+  autoUpdate(f, R.slice(0, 3071), BASE_COLOGA);
   for (let i = 0; i < f.length; i++) {
-    if (f[i].din === 'TOP60' || f[i].din === 'DOW60') continue;
+    // ACERTO: o .clg do app traz as faixas recalibradas (conferência de 13/12), conferidas no teste seguinte
+    if (f[i].din === 'TOP60' || f[i].din === 'DOW60' || f[i].kind === 'ac') continue;
     assert.deepEqual([f[i].nums, f[i].min, f[i].max], [orig[i].nums, orig[i].min, orig[i].max], f[i].name);
   }
   // mesmo ranking por frequência que o COLOGA no concurso 2954 (empates resolvidos pelo nosso desempate)
   const H = R.slice(0, 2954), v60 = (ns: number[]) => ns.map((d) => H.slice(-60).filter((s) => s.includes(d)).length).sort((a, b) => a - b);
   for (const din of ['TOP60', 'DOW60'] as const) assert.deepEqual(v60(dezenasDinamicas(din, H)), v60(orig.find((x) => x.din === din)!.nums!), din);
+});
+
+// concursos 3095–3097 (CAIXA), que ainda não estão no resultados.json de teste
+const R3097 = [...R, [33, 36, 44, 46, 47, 60], [28, 30, 36, 44, 53, 59], [8, 12, 33, 37, 39, 60]];
+
+test('base de ACERTO recalibrada (13/12) reproduz as faixas do .clg no concurso 3098', () => {
+  const orig = parseClg(clg2025), f = parseClg(clg2025);
+  assert.equal(R3097.length, 3097);
+  autoUpdate(f, R3097, base);
+  for (let i = 0; i < f.length; i++) if (f[i].kind === 'ac') assert.deepEqual([f[i].min, f[i].max], [orig[i].min, orig[i].max], f[i].name);
+});
+
+test('grupo pequeno demais para reprovar não conta (ex.: L01 com 1 dezena no 3098)', () => {
+  const f = parseClg(clg2025);
+  autoUpdate(f, R3097, base, { linhasAuto: 0.975 });
+  const l01 = f.find((x) => x.name === 'L01')!;
+  assert.deepEqual([l01.nums, l01.min, l01.max, l01.semEfeito], [[36], 0, 1, true]);
+  assert.equal(f.find((x) => x.name === 'L02')!.semEfeito, false);
+  const C = compile(f, R3097);
+  assert.equal(C.grp.length, f.filter((x) => (x.kind === 'grp' || x.kind === 'ult') && !x.semEfeito).length);
 });
 
 test('os 4.520 jogos da Mega da Virada gerados no COLOGA passam em todos os filtros do motor', () => {

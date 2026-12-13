@@ -18,6 +18,8 @@ export interface Filter {
   k?: number;
   /** grupo recalculado a cada concurso */
   din?: Dinamico;
+  /** faixa automática cobre todos os valores possíveis do grupo (0 ou 1 dezena): o filtro não conta neste concurso */
+  semEfeito?: boolean;
   /** partes originais da linha, para regravar o .clg sem perder campos */
   parts: string[];
   iMin: number;
@@ -149,7 +151,11 @@ export function autoUpdate(filters: Filter[], hist: ReadonlyArray<readonly numbe
   for (const f of filters) {
     if (f.kind === 'ult') f.nums = [...hist[hist.length - 1]];
     if (f.kind === 'grp' && f.din) f.nums = dezenasDinamicas(f.din, hist);
-    if (opt.linhasAuto && f.kind === 'grp' && f.din && /^(L[1-4]|CICLO|MEDIA0)$/.test(f.din)) { f.min = 0; f.max = maxPorTamanho(f.nums!.length, opt.linhasAuto); }
+    if (opt.linhasAuto && f.kind === 'grp' && f.din && /^(L[1-4]|CICLO|MEDIA0)$/.test(f.din)) {
+      f.min = 0; f.max = maxPorTamanho(f.nums!.length, opt.linhasAuto);
+      // grupo pequeno demais para reprovar (ex.: L01 com 1 dezena e faixa 0–1): não conta neste concurso
+      f.semEfeito = f.max >= Math.min(f.nums!.length, 6);
+    }
     if (f.kind === 'ac') {
       const b = base.rows.find((x) => x[0] === f.k);
       if (b) { f.min = Math.round((b[1] / base.ref) * alvo); f.max = Math.round((b[2] / base.ref) * alvo); }
@@ -177,7 +183,7 @@ export function compile(filters: Filter[], hist: ReadonlyArray<readonly number[]
   const off = new Set(opt.off ?? []);
   const C: Compiled = { grp: [], ac: [], hist: null, seqP: opt.seqPairs ?? true };
   for (const f of filters) {
-    if (f.kind === 'other' || off.has(f.name)) continue;
+    if (f.kind === 'other' || off.has(f.name) || f.semEfeito) continue;
     if (f.kind === 'grp' || f.kind === 'ult') {
       const m = toMask(f.kind === 'ult' ? hist[hist.length - 1] ?? [] : f.nums ?? []);
       C.grp.push({ lo: m.lo, hi: m.hi, min: f.min, max: f.max });
