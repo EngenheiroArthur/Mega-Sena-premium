@@ -54,14 +54,7 @@ Copy-Item (Join-Path $desk 'MegaSena Premium.lnk') $d5 -Force -EA SilentlyContin
 $odb = Join-Path $env:OneDrive 'Backup Nova Tanabi Premium Mega (Mega-Sena)'
 Copy-Item (Join-Path $odb 'abrir-mega.html'), (Join-Path $odb 'icone-atalho.ico') $d5 -Force -EA SilentlyContinue
 L 'atalhos copiados'
-# 6) planilhas e fontes
-$d6 = Join-Path $B '06 - Planilhas e fontes'; New-Item -ItemType Directory -Force $d6 | Out-Null
-Get-ChildItem $env:OneDrive -File | Where-Object { $_.Name -match '(?i)mega' -and $_.Extension -match 'xls' } | Copy-Item -Destination $d6 -Force
-$lot = Get-ChildItem $desk -Directory | Where-Object Name -like '02 - LOT*NOVA TANABI' | Select-Object -First 1
-if ($lot) { Get-ChildItem $lot.FullName -Recurse -File -Filter 'mega*.clg' -EA SilentlyContinue | Where-Object { $_.Name -in 'mega 2025.clg','mega 31-11.clg' } | ForEach-Object { $dd = Join-Path $d6 ('Cologa - ' + $_.Directory.Name); New-Item -ItemType Directory -Force $dd | Out-Null; Copy-Item $_.FullName $dd -Force } }
-$ext = Get-ChildItem $desk -Directory | Where-Object Name -like 'EXTENS*O MEGASENA' | Select-Object -First 1
-if ($ext) { robocopy $ext.FullName (Join-Path $d6 $ext.Name) /E /R:1 /W:1 /COPY:DT /NP /NFL /NDL /NJH | Out-Null }
-L 'planilhas e fontes copiadas'
+# 6) planilhas e fontes: copiadas pelo PC Arthur (script 2), porque no House os arquivos do OneDrive ficam so na nuvem e a copia trava.
 # 7) senhas e acessos (so neste PC/OneDrive)
 $s = @()
 $s += 'SENHAS E ACESSOS - MegaSena Premium (CONFIDENCIAL - nao repassar)'
