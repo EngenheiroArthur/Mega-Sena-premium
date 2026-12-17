@@ -24,7 +24,7 @@ $s += 'Desktop Commander: https://mcp.desktopcommander.app/ - devices House 6a80
 $s -join "`r`n" | Set-Content (Join-Path $B 'SENHAS E ACESSOS.txt') -Encoding UTF8
 L 'senhas gravadas'
 # 8) conferencia SHA-256 do index.html
-function H($p){ (Get-FileHash $p -Algorithm SHA256).Hash.ToLower() }
+function HashArq($p){ (Get-FileHash $p -Algorithm SHA256).Hash.ToLower() }
 function HB($bytes){ $sha=[Security.Cryptography.SHA256]::Create(); ([BitConverter]::ToString($sha.ComputeHash($bytes)) -replace '-','').ToLower() }
 $c = @('CONFERENCIA SHA-256 - ' + (Get-Date -Format 'dd/MM/yyyy HH:mm'), '')
 Add-Type -AssemblyName System.IO.Compression.FileSystem
@@ -37,8 +37,8 @@ $c += "  index.html publicado : $ha"
 $c += "  index.html no zip    : $hz"
 $c += "  resultado            : " + $(if ($hz -eq $ha) {'IDENTICO'} else {'DIFERENTE'})
 $c += ''
-$hl = H 'C:\MegaSenaPremium\app\index.html'
-$hc = H (Join-Path $d2 'MegaSenaPremium\app\index.html')
+$hl = HashArq 'C:\MegaSenaPremium\app\index.html'
+$hc = HashArq (Join-Path $d2 'MegaSenaPremium\app\index.html')
 try { $r = Invoke-WebRequest 'http://127.0.0.1:8788/' -UseBasicParsing -TimeoutSec 20; $hs = HB ([Text.Encoding]::UTF8.GetBytes($r.Content)) } catch { $hs = 'erro: ' + $_.Exception.Message }
 $lk = (Get-Content 'C:\MegaSenaPremium\link.txt' -Raw).Trim()
 try { $r2 = Invoke-WebRequest ($lk + '/') -UseBasicParsing -TimeoutSec 30; $hp = HB ([Text.Encoding]::UTF8.GetBytes($r2.Content)) } catch { $hp = 'erro: ' + $_.Exception.Message }
