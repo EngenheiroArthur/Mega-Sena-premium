@@ -165,15 +165,18 @@ Veja `CONFERENCIA SHA-256.txt` (index.html do zip × artifact publicado, e index
 | `CONFERENCIA SHA-256.txt` | Conferência do index.html e lista SHA-256 de todos os arquivos |
 | `01 - Codigo do app` | `codigo-app-MegaSena.zip`: app de teste publicado (10 arquivos), repositório git completo (bundle com 13 ramos), código-fonte da versão no ar, capabilities.json, db-export.json, COMO-COMPILAR.txt |
 | `02 - Servidor PC House` | Cópia de C:\MegaSenaPremium (scripts, config, link, app, servidor\src, logs, backups, codigo sem node_modules/.git) e C:\MegaSenaPremium-backups |
-| `03 - Dados (banco do app)` | Cópia de C:\MegaSenaPremium\dados (inclui matrizes) |
+| `03 - Dados (banco do app)` | Cópia de C:\MegaSenaPremium\dados (inclui matrizes) + `LEIA - COMO USAR ESTA PASTA DE DADOS.txt` |
 | `04 - Tarefas agendadas` | XML das 4 tarefas + reinstalar-tarefas.ps1 |
 | `05 - Atalhos` | MegaSena Premium.lnk, abrir-mega.html, ícone |
 | `06 - Planilhas e fontes` | Planilhas do OneDrive, filtros Cologa da Mega, pasta EXTENSÃO MEGASENA |
 | `07 - Arquivos do projeto` | Pasta `megasena/` do projeto Claude (PDFs da conferência 95%, entregas, extensão, proposta LotoVision, scripts de cálculo) |
 | `08 - PC Arthur - Documents MegaSena Premium` | Cópia de C:\Users\WindowS\Documents\MegaSena Premium |
+| `10 - Programas e restauracao rapida` | node.exe (v24.23.0) e cloudflared.exe (2026.11.2), únicos programas de que o app depende; `RESTAURAR-RAPIDO.ps1` (copia para C:\MegaSenaPremium só se ela não existir, liga servidor e link e mostra o link novo); `LEIA - PROGRAMAS NECESSARIOS.txt` |
 | `Mega-Sena- LotoVision - BACKUP COMPLETO 2026-12-17.zip` | Tudo acima num arquivo só |
 
 ## 11. Restaurar do zero (PC novo)
+**Atalho:** `10 - Programas e restauracao rapida\RESTAURAR-RAPIDO.ps1` faz os passos 1–3 e 5 sozinho (sem Git/npm; usa o app já compilado). Depois só falta reinstalar as tarefas (passo 4) e instalar Node e cloudflared de forma definitiva.
+
 1. Instalar Node.js 22+ (LTS), Git e cloudflared (`winget install Cloudflare.cloudflared`); entrar no GitHub (EngenheiroArthur) e no OneDrive.
 2. Copiar `02 - Servidor PC House\MegaSenaPremium` para `C:\MegaSenaPremium` e `03 - Dados (banco do app)` para `C:\MegaSenaPremium\dados`.
 3. Em `C:\MegaSenaPremium\codigo`: `git clone <bundle ou GitHub> .` e `git checkout claude/project-thread-o21vqj`; em `codigo\app`: `npm.cmd install`, `npm.cmd run build`; copiar `dist\*` para `C:\MegaSenaPremium\app`. Em `C:\MegaSenaPremium\servidor`: `npm.cmd install` se houver dependências.
