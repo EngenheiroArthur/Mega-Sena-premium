@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { api, type Consulta, type Painel } from '../api';
+import { api, historicoCompleto, type Consulta, type Painel, type Resultado } from '../api';
+import { Cascata, CombinacoesRecorde, QuadroCiclos, useExtras } from './PainelCiclos';
 import { Mini, p2, N, K, useFixarToque } from '../comum';
 import { escolha, guardar, marcadas, limite, MAX_APOSTA } from '../escolha';
 
@@ -41,6 +42,11 @@ export function Estudos({ premium, irConta, irJogos }: { premium: boolean; irCon
     api.consulta(sel).then((c) => { if (vivo) setComp(c); }).catch((e) => setErro(e.message));
     return () => { vivo = false; };
   }, [sel]);
+  // histórico completo (fica guardado no aparelho) para os ciclos, a cascata e as combinações em recorde
+  const [todos, setTodos] = useState<Resultado[] | null>(null);
+  const concurso = p?.concurso ?? 0;
+  useEffect(() => { if (concurso) historicoCompleto(concurso).then(setTodos).catch(() => setTodos(null)); }, [concurso]);
+  const extras = useExtras(todos, concurso);
   const fixar = useFixarToque();
   const alternar = (d: number) => {
     const lim = limite(), travado = !!escolha().meta;
@@ -57,16 +63,8 @@ export function Estudos({ premium, irConta, irJogos }: { premium: boolean; irCon
     <>
       <h1>Estatística e dados</h1>
       <p className="sub">Até o concurso {p.concurso}.{premium ? '' : ' Os últimos 10 concursos são grátis; as outras opções são do Premium.'}</p>
-      <div className="grid" style={{ marginBottom: 14 }}>
-        <div className="card" style={{ margin: 0 }}><small className="aviso">Ciclo das dezenas nº {p.ciclo.numero}</small><div>{p.ciclo.fechouAgora ? <b>Fechou neste concurso</b> : <>{p.ciclo.faltam.length === 1 ? 'Falta' : 'Faltam'} <Mini nums={p.ciclo.faltam} on={p.ciclo.faltam} /></>}</div><small className="aviso">{p.ciclo.concursos} {p.ciclo.concursos === 1 ? 'concurso' : 'concursos'} no ciclo</small></div>
-        <div className="card" style={{ margin: 0 }}><small className="aviso">Ciclo das ausentes nº {p.cicloAusentes.numero}</small><div>{p.cicloAusentes.fechouAgora ? <b>Fechou neste concurso</b> : <>{p.cicloAusentes.faltam.length === 1 ? 'Falta' : 'Faltam'} <Mini nums={p.cicloAusentes.faltam} on={p.cicloAusentes.faltam} /></>}</div><small className="aviso">{p.cicloAusentes.concursos} {p.cicloAusentes.concursos === 1 ? 'concurso' : 'concursos'} no ciclo</small></div>
-        <div className="card" style={{ margin: 0 }}><small className="aviso">Repetidas do anterior</small><div className="big">{p.repetidas ?? '—'}</div></div>
-        <div className="card inverso" style={{ margin: 0 }}>
-          <small className="aviso">Ciclo inverso</small>
-          <div>{p.cicloInverso.faltam.length === 1 ? 'Falta' : 'Faltam'} <Mini nums={p.cicloInverso.faltam} on={p.cicloInverso.faltam} /></div>
-          <small className="aviso">Se {p.cicloInverso.faltam.length === 1 ? 'esta dezena sair' : 'estas dezenas saírem'}, fecha um ciclo iniciado no concurso {p.cicloInverso.inicio}, hoje com {p.cicloInverso.concursos} {p.cicloInverso.concursos === 1 ? 'concurso' : 'concursos'}.</small>
-        </div>
-      </div>
+      <QuadroCiclos p={p} sel={sel} x={extras} />
+      <Cascata x={extras} sel={sel} tocar={(d, el) => { fixar(el); alternar(d); }} />
       <div className="row" style={{ marginBottom: 10 }}>
         <span className="aviso">Quantas vezes cada dezena saiu nos últimos</span>
         <div className="seg">{JANELAS.map((j) => <button key={j} className={!premium && j !== GRATIS ? 'bloq' : undefined} aria-pressed={janela === j} onClick={() => setJanela(j)} title={!premium && j !== GRATIS ? 'Só no Premium' : undefined}>{!premium && j !== GRATIS ? '🔒 ' : ''}{j === 'todos' ? 'Todos' : j}</button>)}</div>
@@ -137,6 +135,7 @@ export function Estudos({ premium, irConta, irJogos }: { premium: boolean; irCon
           <span><span className="tag r">R</span> saiu no último concurso</span>
           <span className="so-celular">atr = atraso (concursos sem sair) · seg = saindo seguida · últ. = saiu no último</span>
         </div>
+        <CombinacoesRecorde x={extras} sel={sel} comp={comp && comp.dezenas.join() === sel.join() ? comp : null} />
       </div>
         {p.juntas && (
           <aside className="juntas" aria-label="Dezenas amigas">
