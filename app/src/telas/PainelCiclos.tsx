@@ -119,10 +119,9 @@ function ResumoSelecao({ p, sel }: { p: Painel; sel: number[] }) {
 }
 
 const LINHAS_CASCATA = [10, 15, 20] as const;
-const METADES = [[1, 30], [31, 60]] as const;
 
 /** Cascata (equalizador da repetição · queda): cada linha é um sorteio, cada coluna uma dezena.
- *  As 60 dezenas ficam em dois blocos (01 a 30 e 31 a 60) para caber na tela. */
+ *  As 60 dezenas num quadro só: no computador o quadro usa a largura da tela; no celular rola para o lado. */
 export function Cascata({ x, sel, tocar }: { x: Extras | null; sel: number[]; tocar: (d: number, el: HTMLElement) => void }) {
   const [linhas, setLinhas] = useState<number>(10);
   const todos = x?.sorteios ?? [];
@@ -146,32 +145,29 @@ export function Cascata({ x, sel, tocar }: { x: Extras | null; sel: number[]; to
         <div className="seg seg-peq" aria-label="Quantos sorteios mostrar">{LINHAS_CASCATA.map((l) => <button key={l} aria-pressed={linhas === l} onClick={() => setLinhas(l)}>{l}</button>)}</div>
       </div>
       <p className="aviso" style={{ margin: '4px 0 10px' }}>Cada linha é um sorteio (o mais novo embaixo) e cada coluna uma dezena. Toque nas dezenas do eixo para selecionar ou desmarcar: elas ficam marcadas aqui e no quadro Mega-Sena.</p>
-      {!n ? <p className="aviso">Carregando os sorteios…</p> : METADES.map(([de, ate]) => {
-        const cols = TODAS.filter((d) => d >= de && d <= ate);
-        return (
-          <div key={de} className="cascata-rolar">
-            <div className="cascata-grade" style={{ gridTemplateColumns: `46px repeat(${cols.length}, minmax(24px, 1fr))` }}>
-              {rows.map((s, r) => (
-                <div key={s.concurso} className="cascata-linha">
-                  <span className="cascata-conc">{s.concurso}</span>
-                  {cols.map((d) => {
-                    const t = tipo(d, r);
-                    return <span key={d} className={`cc ${t} ${sel.includes(d) ? 'col-sel' : ''}`}>{t ? p2(d) : ''}</span>;
-                  })}
-                </div>
-              ))}
-              <div className="cascata-linha eixo">
-                <span className="cascata-conc">dezena</span>
-                {cols.map((d) => (
-                  <button key={d} className={`cc-eixo ${sel.includes(d) ? 'sel' : ''}`} aria-pressed={sel.includes(d)} onClick={(e) => tocar(d, e.currentTarget)} title={seq[d] ? `saindo há ${seq[d]} seguidas` : 'não saiu no último'}>
-                    {p2(d)}{seq[d] > 0 && <small>{seq[d]}×</small>}
-                  </button>
-                ))}
+      {!n ? <p className="aviso">Carregando os sorteios…</p> : (
+        <div className="cascata-rolar">
+          <div className="cascata-grade" style={{ gridTemplateColumns: `40px repeat(${N}, minmax(16px, 1fr))` }}>
+            {rows.map((s, r) => (
+              <div key={s.concurso} className="cascata-linha">
+                <span className="cascata-conc">{s.concurso}</span>
+                {TODAS.map((d) => {
+                  const t = tipo(d, r);
+                  return <span key={d} className={`cc ${t} ${sel.includes(d) ? 'col-sel' : ''}`}>{t ? p2(d) : ''}</span>;
+                })}
               </div>
+            ))}
+            <div className="cascata-linha eixo">
+              <span className="cascata-conc">dezena</span>
+              {TODAS.map((d) => (
+                <button key={d} className={`cc-eixo ${sel.includes(d) ? 'sel' : ''}`} aria-pressed={sel.includes(d)} onClick={(e) => tocar(d, e.currentTarget)} title={seq[d] ? `saindo há ${seq[d]} seguidas` : 'não saiu no último'}>
+                  {p2(d)}{seq[d] > 0 && <small>{seq[d]}×</small>}
+                </button>
+              ))}
             </div>
           </div>
-        );
-      })}
+        </div>
+      )}
       <ul className="cascata-legenda">
         <li><span className="cc atual">00</span> saiu no último sorteio</li>
         <li><span className="cc queda">00</span> repetindo há 2 ou mais sorteios seguidos (na Mega, cada dezena repete em cerca de 1 a cada 10 sorteios)</li>
