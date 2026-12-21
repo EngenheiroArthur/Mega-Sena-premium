@@ -417,8 +417,8 @@ html{background:var(--bg)}
 .cc.atual{background:linear-gradient(#ffe27a,var(--g));color:#0a2a17;box-shadow:0 0 8px rgba(245,197,66,.45)}
 .cc.queda{background:linear-gradient(#ff9a4d,#e0560f);color:#fff;box-shadow:0 0 8px rgba(255,120,40,.45)}
 .cascata-linha.eixo .cascata-conc{font-size:10.5px}
-.cc-eixo{display:grid;place-items:center;min-height:38px;border-radius:9px;border:2px solid transparent;background:linear-gradient(#22b36b,#0d7a48);color:#fff;font-weight:800;font-size:10.5px;padding:2px 0;line-height:1.05;margin-top:4px;min-width:0}
-.cc-eixo small{font-size:8.5px;font-weight:700;opacity:.85}
+.cc-eixo{display:grid;place-items:center;min-height:42px;border-radius:9px;border:2px solid transparent;background:linear-gradient(#22b36b,#0d7a48);color:#fff;font-weight:800;font-size:11.5px;padding:2px 0;line-height:1.05;margin-top:4px;min-width:0}
+.cc-eixo small{font-size:9px;font-weight:700;opacity:.9}
 .cc-eixo.sel{border-color:var(--g);background:linear-gradient(#0d7a48,#08502e);color:var(--g);box-shadow:0 0 0 1px var(--g),0 0 12px rgba(245,197,66,.6)}
 .cascata-legenda{list-style:none;padding:0;margin:10px 0 0;display:flex;flex-wrap:wrap;gap:8px 16px;font-size:12px;color:var(--mut)}
 .cascata-legenda li{display:flex;align-items:center;gap:6px}

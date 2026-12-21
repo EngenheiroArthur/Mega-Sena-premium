@@ -133,6 +133,12 @@ export function Cascata({ x, sel, tocar }: { x: Extras | null; sel: number[]; to
     for (const d of TODAS) { let k = 0; for (let i = todos.length - 1; i >= 0 && todos[i].dezenas.includes(d); i--) k++; s[d] = k; }
     return s;
   }, [todos]);
+  // há quantos sorteios a dezena não sai (mostrado no eixo para as selecionadas que não saíram no último)
+  const atraso = useMemo(() => {
+    const a: Record<number, number> = {}, h = x?.hist ?? [];
+    for (const d of TODAS) { let k = 0; for (let i = h.length - 1; i >= 0 && !h[i].includes(d); i--) k++; a[d] = k; }
+    return a;
+  }, [x]);
   const tipo = (d: number, r: number) => {
     if (!rows[r].dezenas.includes(d)) return '';
     if (r < n - seq[d]) return 'antiga';
@@ -160,8 +166,8 @@ export function Cascata({ x, sel, tocar }: { x: Extras | null; sel: number[]; to
             <div className="cascata-linha eixo">
               <span className="cascata-conc">dezena</span>
               {TODAS.map((d) => (
-                <button key={d} className={`cc-eixo ${sel.includes(d) ? 'sel' : ''}`} aria-pressed={sel.includes(d)} onClick={(e) => tocar(d, e.currentTarget)} title={seq[d] ? `saindo há ${seq[d]} seguidas` : 'não saiu no último'}>
-                  {p2(d)}{seq[d] > 0 && <small>{seq[d]}×</small>}
+                <button key={d} className={`cc-eixo ${sel.includes(d) ? 'sel' : ''}`} aria-pressed={sel.includes(d)} onClick={(e) => tocar(d, e.currentTarget)} title={seq[d] ? `saindo há ${seq[d]} seguidas` : `${atraso[d]} sorteios sem sair`}>
+                  {p2(d)}{seq[d] > 0 ? <small>{seq[d]}×</small> : sel.includes(d) && <small>a{atraso[d]}</small>}
                 </button>
               ))}
             </div>
@@ -172,7 +178,7 @@ export function Cascata({ x, sel, tocar }: { x: Extras | null; sel: number[]; to
         <li><span className="cc atual">00</span> saiu no último sorteio</li>
         <li><span className="cc queda">00</span> repetindo há 2 ou mais sorteios seguidos (na Mega, cada dezena repete em cerca de 1 a cada 10 sorteios)</li>
         <li><span className="cc antiga">00</span> saiu antes e parou</li>
-        <li><span className="cc-eixo sel">00</span> suas dezenas selecionadas · o número pequeno é há quantos sorteios seguidos ela sai</li>
+        <li><span className="cc-eixo sel">00</span> suas dezenas selecionadas · embaixo do número: 2× = sai há 2 sorteios seguidos; a12 = está há 12 sorteios sem sair</li>
       </ul>
     </div>
   );
