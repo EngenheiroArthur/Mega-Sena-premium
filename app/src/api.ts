@@ -115,3 +115,25 @@ const servidor: typeof local = {
   conferir: (jogos, concurso) => req('POST', '/v1/conferir', { jogos, concurso }),
 };
 export const api = MODO_TESTE ? local : servidor;
+
+// Histórico completo (dado público), para a Estatística calcular no aparelho os ciclos, a cascata e as
+// combinações em recorde. Fica guardado no aparelho: na próxima vez só baixa os concursos novos.
+const CHAVE_HIST = 'ntm-historico';
+let histMemo: Resultado[] | null = null;
+export async function historicoCompleto(ultimoConcurso: number): Promise<Resultado[]> {
+  if (MODO_TESTE) return (await local.historico(1e6)).map(({ concurso, data, dezenas }) => ({ concurso, data, dezenas }));
+  let h: Resultado[] = histMemo ?? [];
+  if (!h.length) try { h = JSON.parse(localStorage.getItem(CHAVE_HIST) ?? '[]'); } catch { h = []; }
+  // só serve se vier do concurso 1 em diante, sem buracos
+  if (!h.every((r, i) => r.concurso === i + 1 && Array.isArray(r.dezenas) && r.dezenas.length === 6)) h = [];
+  if (h.length > ultimoConcurso) h = h.slice(0, ultimoConcurso);
+  while (h.length < ultimoConcurso) {
+    const pag = await req<Resultado[]>('GET', `/v1/resultados?desde=${h.length + 1}`);
+    if (!pag.length) break;
+    for (const r of pag) if (r.concurso === h.length + 1) h.push({ concurso: r.concurso, data: r.data, dezenas: r.dezenas });
+    if (pag.length < 500) break;
+  }
+  histMemo = h;
+  try { localStorage.setItem(CHAVE_HIST, JSON.stringify(h)); } catch { /* sem espaço: baixa de novo na próxima */ }
+  return h;
+}
