@@ -33,7 +33,7 @@ export function Estudos({ premium, irConta, irJogos }: { premium: boolean; irCon
     return novo;
   });
   const [comp, setComp] = useState<Consulta | null>(null);
-  useEffect(() => { api.estudos(janela).then(setP).catch((e) => setErro(e.message)); }, [janela]);
+  useEffect(() => { api.estudos(janela).then((x) => { setP(x); setErro(''); }).catch((e) => setErro(e.message)); }, [janela]);
   useEffect(() => {
     // "saíram juntas" só faz sentido até 6 dezenas (um sorteio tem 6)
     if (!sel.length || sel.length > K) { setComp(null); return; }
