@@ -153,7 +153,7 @@ export function Cascata({ x, sel, tocar }: { x: Extras | null; sel: number[]; to
                 <span className="cascata-conc">{s.concurso}</span>
                 {TODAS.map((d) => {
                   const t = tipo(d, r);
-                  return <span key={d} className={`cc ${t} ${sel.includes(d) ? 'col-sel' : ''}`}>{t ? p2(d) : ''}</span>;
+                  return <span key={d} className={`cc ${t}`}>{t ? p2(d) : ''}</span>;
                 })}
               </div>
             ))}

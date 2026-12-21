@@ -413,7 +413,6 @@ html{background:var(--bg)}
 .cascata-linha{display:contents}
 .cascata-conc{position:sticky;left:0;z-index:2;background:var(--sf);color:var(--mut);font-size:10.5px;display:flex;align-items:center;justify-content:flex-end;padding-right:6px;font-variant-numeric:tabular-nums}
 .cc{display:grid;place-items:center;height:22px;border-radius:5px;font-size:10px;font-weight:800;background:rgba(255,255,255,.03);color:transparent}
-.cc.col-sel{background:rgba(245,197,66,.10);outline:1px solid rgba(245,197,66,.25)}
 .cc.antiga{background:#1e5a3a;color:#cdeedb}
 .cc.atual{background:linear-gradient(#ffe27a,var(--g));color:#0a2a17;box-shadow:0 0 8px rgba(245,197,66,.45)}
 .cc.queda{background:linear-gradient(#ff9a4d,#e0560f);color:#fff;box-shadow:0 0 8px rgba(255,120,40,.45)}
