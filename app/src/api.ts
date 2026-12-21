@@ -52,12 +52,20 @@ export const definirToken = (t: string | null) => {
 };
 export const temLogin = () => MODO_TESTE || !!token;
 
+const esperar = (ms: number) => new Promise((ok) => setTimeout(ok, ms));
+
 async function req<T>(metodo: string, caminho: string, corpo?: unknown): Promise<T> {
-  const r = await fetch(BASE + caminho, {
-    method: metodo,
-    headers: { 'content-type': 'application/json', ...(token ? { authorization: `Bearer ${token}` } : {}) },
-    body: corpo ? JSON.stringify(corpo) : undefined,
-  });
+  let r: Response;
+  // servidor ocupado (429/503): espera um pouco e tenta de novo sozinho antes de mostrar erro ao cliente
+  for (let tentativa = 0; ; tentativa++) {
+    r = await fetch(BASE + caminho, {
+      method: metodo,
+      headers: { 'content-type': 'application/json', ...(token ? { authorization: `Bearer ${token}` } : {}) },
+      body: corpo ? JSON.stringify(corpo) : undefined,
+    });
+    if ((r.status !== 429 && r.status !== 503) || tentativa >= 3 || caminho === '/v1/entrar' || caminho === '/v1/jogos') break;
+    await esperar([2000, 5000, 10000][tentativa]);
+  }
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(j.erro ?? `erro ${r.status}`);
   return j as T;

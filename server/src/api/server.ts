@@ -70,7 +70,9 @@ const igualSeguro = (a: string, b: string) => { const x = Buffer.from(a), y = Bu
 /** Prêmio de um concurso (com a estimativa do próximo quando é o último). */
 const premioDe = (c: Contexto, n: number) => { const r = c.resultados[n - 1]; return deLinha(n, r.data, c.premios.porConcurso[n], n === c.resultados.length ? c.premios.proximo : null); };
 
-const PESADAS = new Set(['POST /v1/jogos', 'POST /v1/analise', 'POST /v1/pergunta', 'POST /v1/consulta', 'POST /v1/conferir', 'GET /v1/estudos']);
+// A consulta de uma combinação ficou de fora: é leve, a Estatística pede uma a cada toque no volante
+// e o Painel pede uma por combinação acompanhada (dava "Muitos pedidos seguidos").
+const PESADAS = new Set(['POST /v1/jogos', 'POST /v1/analise', 'POST /v1/pergunta', 'POST /v1/conferir', 'GET /v1/estudos']);
 
 export function criarApi(ctx: () => Contexto, assinaturas: Assinaturas, cfg: Config) {
   const lim = { ...LIMITES_PADRAO, ...cfg.limites };

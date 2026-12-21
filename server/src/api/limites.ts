@@ -56,9 +56,11 @@ export interface Limites {
   tempoMaxGeracao: number;
 }
 
+// Folgados de propósito: vários clientes na mesma rede (Wi-Fi da lotérica, operadora do celular) chegam
+// com o mesmo IP e somam no mesmo limite. Em 21/12 o app da Lotofácil mostrou "Muitos pedidos seguidos" ao trocar de tela.
 export const LIMITES_PADRAO: Limites = {
-  porMinuto: 240,
-  pesadosPorMinuto: 30,
+  porMinuto: 900,
+  pesadosPorMinuto: 150,
   errosLogin: 10,
   errosLoginGeral: 200,
   geracoesSimultaneas: 2,
