@@ -8,7 +8,7 @@ const CHAVE = 'ntm-termo-aceito';
 export function TermoTexto() {
   return (
     <div className="termo-texto">
-      <p>Ao usar o <b>Nova Tanabi Premium · Estudos para Mega-Sena</b> você declara que leu e concorda com as condições abaixo.</p>
+      <p>Ao usar o <b>Mega-Vision · Estudos para Mega-Sena</b> você declara que leu e concorda com as condições abaixo.</p>
       <ol>
         <li><b>Ferramenta de estudo.</b> O app organiza estatísticas dos resultados oficiais e monta combinações (fechamentos). Ele não prevê o resultado de nenhum sorteio. Toda loteria é jogo de sorte e <b>não existe promessa ou garantia de ganho</b>.</li>
         <li><b>"Garantia" é só matemática.</b> Quando o app fala em garantia de sena, quina ou quadra, isso vale apenas na condição descrita (as 6 dezenas sorteadas estarem entre as escolhidas) e só para o fechamento sem corte. Com o corte dos filtros essa garantia deixa de existir. A palavra não cria nenhuma obrigação legal.</li>

@@ -1,0 +1,24 @@
+PROGRAMAS QUE O APP PRECISA PARA VOLTAR A FUNCIONAR (com link)
+
+O app depende de so DOIS programas fora da pasta C:\MegaSenaPremium. As copias estao em "programas\":
+1. node.exe (Node.js v24.23.0) - roda o servidor (C:\MegaSenaPremium\servidor\src\api\main.ts).
+   O servidor NAO usa nenhuma biblioteca extra (nao precisa de node_modules nem de "npm install" para rodar).
+   Instalacao definitiva: Node.js 24 LTS de https://nodejs.org (instalador .msi, "Add to PATH").
+2. cloudflared.exe (versao 2026.11.2) - cria o link https://....trycloudflare.com dos clientes.
+   Nao precisa de conta nem senha (Quick Tunnel). O link muda a cada vez que liga.
+   Instalacao definitiva:  winget install Cloudflare.cloudflared   (fica em C:\Program Files (x86)\cloudflared)
+
+Opcionais:
+- Git: so para atualizar o codigo pelo GitHub (o codigo completo tambem esta no bundle da pasta 01).
+- npm (vem com o Node): so para COMPILAR o app de novo; o app ja compilado esta em 02\MegaSenaPremium\app.
+- Chrome ou Edge: so para o atalho.
+
+Tudo o mais que o app usa ja esta no backup:
+- app compilado (site) .......... 02 - Servidor PC House\MegaSenaPremium\app
+- servidor ...................... 02 - Servidor PC House\MegaSenaPremium\servidor
+- scripts e config.json ......... 02 - Servidor PC House\MegaSenaPremium
+- dados (banco) ................. 03 - Dados (banco do app)
+- tarefas agendadas ............. 04 - Tarefas agendadas
+
+RESTAURAR RAPIDO: rode RESTAURAR-RAPIDO.ps1 desta pasta (so funciona se C:\MegaSenaPremium nao existir; nao apaga nada).
+Ele copia tudo, liga o servidor e o link e mostra o LINK NOVO dos clientes.

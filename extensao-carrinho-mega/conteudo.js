@@ -1,4 +1,4 @@
-// MegaSena Premium – Enviar ao carrinho
+// Mega-Vision – Enviar ao carrinho
 // Roda só no site Loterias Online da CAIXA. Recebe os jogos que o app mandou no endereço,
 // guarda neste navegador e, quando o jogador manda, marca cada jogo no volante da Mega-Sena
 // clicando nas dezenas e usa o botão "Colocar no Carrinho" do próprio site.
@@ -165,8 +165,8 @@
     var st = el('style'); st.textContent = CSS; raiz.appendChild(st);
     var q = el('div', 'q' + (minimizado ? ' min' : '')); raiz.appendChild(q);
     var total = estado ? estado.jogos.length : 0, feitos = estado ? estado.proximo : 0;
-    if (minimizado) { q.textContent = '🛒 MegaSena Premium · ' + feitos + '/' + total; q.addEventListener('click', function () { minimizado = false; desenhar(); }); return; }
-    var t = el('div', 't'); t.appendChild(el('span', null, '🛒 MegaSena Premium'));
+    if (minimizado) { q.textContent = '🛒 Mega-Vision · ' + feitos + '/' + total; q.addEventListener('click', function () { minimizado = false; desenhar(); }); return; }
+    var t = el('div', 't'); t.appendChild(el('span', null, '🛒 Mega-Vision'));
     var xm = el('button', 'x', '–'); xm.title = 'Minimizar'; xm.addEventListener('click', function () { minimizado = true; desenhar(); }); t.appendChild(xm);
     q.appendChild(t);
     if (!estado) { q.appendChild(el('p', 'e', aviso)); var f = botao('Fechar', 'c', function () { aviso = ''; desenhar(); }); q.appendChild(f); return; }

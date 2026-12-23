@@ -1,5 +1,5 @@
 // Apostar pela internet: o botão abre o site Loterias Online da CAIXA já com os jogos no endereço.
-// A extensão "MegaSena Premium – Enviar ao carrinho" (pasta extensao-carrinho-mega do repositório)
+// A extensão "Mega-Vision – Enviar ao carrinho" (pasta extensao-carrinho-mega do repositório)
 // lê os jogos, guarda no navegador e, depois do login do jogador, marca cada um no volante da Mega-Sena
 // e usa o botão "Colocar no Carrinho" do site. O jogador confere e paga direto à CAIXA.
 // Só no computador: o app da CAIXA no celular é fechado e o Chrome do celular não aceita extensões.
@@ -46,7 +46,7 @@ export function EnviarCaixa({ jogos }: { jogos: number[][] }) {
     <div className="card">
       <b>🛒 Enviar ao carrinho da CAIXA</b>
       <ol className="aviso" style={{ marginTop: 6, paddingLeft: 18 }}>
-        <li>Instale uma vez a extensão <b>MegaSena Premium – Enviar ao carrinho</b> no Chrome ou no Edge{temLoja ? ':' : ' (ainda em teste: peça o arquivo à Lotérica Nova Tanabi).'}
+        <li>Instale uma vez a extensão <b>Mega-Vision – Enviar ao carrinho</b> no Chrome ou no Edge{temLoja ? ':' : ' (ainda em teste: peça o arquivo à Lotérica Nova Tanabi).'}
           {EXTENSAO_CHROME && <> <a href={EXTENSAO_CHROME} target="_blank" rel="noopener">Chrome</a></>}
           {EXTENSAO_EDGE && <> · <a href={EXTENSAO_EDGE} target="_blank" rel="noopener">Edge</a></>}
         </li>
