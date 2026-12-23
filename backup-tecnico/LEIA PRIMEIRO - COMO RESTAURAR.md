@@ -1,6 +1,6 @@
 # LEIA PRIMEIRO – COMO RESTAURAR O MEGASENA PREMIUM (LotoVision)
 
-Backup técnico montado em 17/12/2026 e **refeito em 23/12/2026** (Brasília), já com as atualizações de 21/12 (limites de consulta e Estatística com ciclos) e, à noite, com o **ícone e o nome novos: Mega-Vision** (nome no celular e no atalho; o título dentro do app continua "Nova Tanabi Premium · Mega"). Pasta: `Área de Trabalho\Mega-Sena- LotoVision` (OneDrive, aparece no PC House e no PC Arthur).
+Backup técnico montado em 17/12/2026 e **refeito em 23/12/2026** (Brasília), já com as atualizações de 21/12 (limites de consulta e Estatística com ciclos) e, à noite, com o **ícone e o nome novos: Mega-Vision** (nome no celular, no atalho, no topo do app, no Termo de Uso e na extensão do carrinho 1.0.1; ainda aparecem como "Nova Tanabi Premium" o título da página, a tela Conta, o e-mail de suporte e o arquivo de jogos). Pasta: `Área de Trabalho\Mega-Sena- LotoVision` (OneDrive, aparece no PC House e no PC Arthur).
 
 > **ATENÇÃO: esta pasta contém senhas e dados de acesso** (arquivo `SENHAS E ACESSOS.txt`, gerado no próprio PC House, e o código VIP abaixo). Não repasse a pasta nem o .zip a terceiros.
 
