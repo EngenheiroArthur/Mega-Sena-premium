@@ -1,6 +1,6 @@
-# Extensão "MegaSena Premium – Enviar ao carrinho"
+# Extensão "Mega-Vision – Enviar ao carrinho"
 
-Leva os jogos montados no app MegaSena Premium para o carrinho do site **Loterias Online da CAIXA** (Mega-Sena).
+Leva os jogos montados no app Mega-Vision para o carrinho do site **Loterias Online da CAIXA** (Mega-Sena).
 Funciona no **Chrome** e no **Edge** do computador. Não funciona no celular.
 
 ## Como funciona
@@ -35,10 +35,10 @@ Se a CAIXA mudar o site, é aqui (`conteudo.js`, objeto `SEL`) que se ajusta.
 
 ## Passo a passo para testar (sem loja)
 
-1. Copie a pasta `extensao-carrinho-mega` para o computador (ex.: Documentos\MegaSena Premium\extensao-carrinho-mega).
+1. Copie a pasta `extensao-carrinho-mega` para o computador (ex.: Documentos\Mega-Vision\extensao-carrinho-mega).
 2. No Chrome, digite na barra de endereço `chrome://extensions` (no Edge: `edge://extensions`) e aperte Enter.
 3. Ligue a chave **Modo do desenvolvedor** (no Chrome fica no alto à direita; no Edge, na coluna da esquerda).
-4. Clique em **Carregar sem compactação** e escolha a pasta `extensao-carrinho-mega`. Aparece "MegaSena Premium – Enviar ao carrinho".
+4. Clique em **Carregar sem compactação** e escolha a pasta `extensao-carrinho-mega`. Aparece "Mega-Vision – Enviar ao carrinho".
 5. Clique no ícone de quebra-cabeça da barra e no alfinete ao lado da extensão, para o ícone ficar sempre à vista.
 6. Abra o app no computador, vá em **Faça seu jogo**, gere 2 ou 3 jogos e clique em **Enviar ao carrinho da CAIXA**.
 7. No site da CAIXA, responda o aviso de idade, entre com a sua conta e veja se a página da Mega-Sena abre sozinha.
