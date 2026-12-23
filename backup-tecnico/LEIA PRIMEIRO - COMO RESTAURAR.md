@@ -42,7 +42,7 @@ Regras e decisões permanentes do Antonio:
         │ backup diário e atalho → OneDrive
         ▼
  OneDrive (mesma conta nos 2 PCs)
-   Área de Trabalho\MegaSena Premium.lnk  e  Backup Nova Tanabi Premium Mega (Mega-Sena)\abrir-mega.html
+   Área de Trabalho\Mega-Sena - LotoVision.lnk  e  Backup Nova Tanabi Premium Mega (Mega-Sena)\abrir-mega.html
         ▼
  PC ARTHUR  (estudos, planilhas, filtros Cologa, extensão do carrinho CAIXA)
    Extensão Chrome/Edge "carrinho Mega" → site loteriasonline.caixa.gov.br
@@ -65,7 +65,7 @@ Regras e decisões permanentes do Antonio:
 | Logs | `C:\MegaSenaPremium\logs` (rotina.log, atualizacao.log, servidor.log, vigia.log, iniciar.log, tunel.log, backup.log) |
 | Backups de filtros/código | `C:\MegaSenaPremium\backups` (os antigos de 06 a 11/12 foram eliminados em 23/12) |
 | Backup diário dos dados | `OneDrive\Backup Nova Tanabi Premium Mega (Mega-Sena)\AAAA-MM-DD` (últimas 14) |
-| Atalho | `OneDrive\Área de Trabalho\MegaSena Premium.lnk` e `OneDrive\Backup Nova Tanabi Premium Mega (Mega-Sena)\abrir-mega.html` |
+| Atalho | `OneDrive\Área de Trabalho\Mega-Sena - LotoVision.lnk` e `OneDrive\Backup Nova Tanabi Premium Mega (Mega-Sena)\abrir-mega.html` |
 | Vizinhos (NÃO mexer) | `C:\NovaTanabiPremium` (Lotofácil, porta 8787), `C:\QuinaPremium` (porta 8789) |
 
 ### PC Arthur (estudos)
@@ -115,7 +115,7 @@ Comando de todas: `powershell.exe -NoProfile -WindowStyle Hidden -ExecutionPolic
 | `instalar.ps1` | Instalação do zero: pastas, clone git, npm install, build, tarefas agendadas. |
 | `iniciar.ps1` | Sobe o servidor Node (porta 8788) e o cloudflared; grava link.txt, tunel.log, sinais iniciar-vivo.txt. |
 | `vigiar.ps1` | A cada 10 min: confere servidor/túnel, religa, atende pedido-reiniciar-servidor.txt / pedido-novo-link.txt, chama atalho.ps1. |
-| `atalho.ps1` | Atualiza o atalho "MegaSena Premium" e o abrir-mega.html no OneDrive com o link atual. |
+| `atalho.ps1` | Atualiza o atalho "Mega-Sena - LotoVision" e o abrir-mega.html no OneDrive com o link atual. |
 | `atualizar.ps1` | Roda `update.ts`: busca concursos novos (CAIXA + conferência) e grava em dados\resultados.json. |
 | `backup.ps1` | Copia dados\ para o OneDrive (últimas 14 cópias). |
 | `atualizar-codigo.ps1` | Puxa código do ramo do config.json e reconstrói. **Não usar sem revisar** (ramo do config está velho e o servidor\src tem arquivos do PR 5). |
@@ -149,7 +149,7 @@ Veja `CONFERENCIA SHA-256.txt` (index.html do zip × artifact publicado, e index
 - Nenhuma senha de Windows, CAIXA ou banco foi guardada aqui (e não deve ser).
 
 ## 9. Uso no dia a dia
-1. Clientes abrem o link (ou o atalho "MegaSena Premium") e entram com o código de convite.
+1. Clientes abrem o link (ou o atalho "Mega-Sena - LotoVision") e entram com o código de convite.
 2. Resultados entram sozinhos após cada sorteio (ter/qui/sáb ~21h; confira `/v1/saude`). Se a CAIXA atrasar, a busca continua de hora em hora até 24h e às 9h.
 3. Se o PC House reiniciar ou faltar luz: ligar o PC (não liga sozinho); a Mega sobe sem login em ~1 min, **mas o link muda** e só chega ao OneDrive/atalho depois de fazer login no House. Ler `link.txt` e avisar os clientes.
 4. Para renovar convite: editar `validoAte` em `dados\convites.json` (backup `.bak-AAAAMMDDHHMM` antes).
@@ -166,7 +166,7 @@ Veja `CONFERENCIA SHA-256.txt` (index.html do zip × artifact publicado, e index
 | `02 - Servidor PC House` | Cópia de C:\MegaSenaPremium (scripts, config, link, app, servidor\src, logs, backups, codigo sem node_modules/.git) (sem os `app.bak` antigos) |
 | `03 - Dados (banco do app)` | Cópia de C:\MegaSenaPremium\dados (inclui matrizes) + `LEIA - COMO USAR ESTA PASTA DE DADOS.txt` |
 | `04 - Tarefas agendadas` | XML das 4 tarefas + reinstalar-tarefas.ps1 |
-| `05 - Atalhos` | MegaSena Premium.lnk, abrir-mega.html, ícone |
+| `05 - Atalhos` | Mega-Sena - LotoVision.lnk, abrir-mega.html, ícone |
 | `06 - Planilhas e fontes` | Planilhas do OneDrive, filtros Cologa da Mega, pasta EXTENSÃO MEGASENA |
 | `07 - Arquivos do projeto` | Pasta `megasena/` do projeto Claude (PDFs da conferência 95%, entregas, extensão, proposta LotoVision, estatística com ciclos, scripts de cálculo) |
 | `08 - PC Arthur - Documents MegaSena Premium` | Pasta de estudos que ficava em Documentos do PC Arthur (agora mora aqui) |
