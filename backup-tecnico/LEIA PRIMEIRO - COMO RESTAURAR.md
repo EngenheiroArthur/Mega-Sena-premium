@@ -1,6 +1,6 @@
 # LEIA PRIMEIRO – COMO RESTAURAR O MEGASENA PREMIUM (LotoVision)
 
-Backup técnico montado em 17/12/2026 e **refeito em 23/12/2026** (Brasília), já com as atualizações de 21/12 (limites de consulta e Estatística com ciclos) e, à noite, com o **ícone e o nome novos: Mega-Vision** (nome no celular, no atalho, no topo do app, no Termo de Uso e na extensão do carrinho 1.0.1; ainda aparecem como "Nova Tanabi Premium" o título da página, a tela Conta, o e-mail de suporte e o arquivo de jogos). Pasta: `Área de Trabalho\Mega-Sena- LotoVision` (OneDrive, aparece no PC House e no PC Arthur).
+Backup técnico montado em 17/12/2026 e **refeito em 23/12/2026** (Brasília), já com as atualizações de 21/12 (limites de consulta e Estatística com ciclos) e, à noite, com o **ícone e o nome novos: Mega-Vision** (nome no celular, no atalho, no topo do app, no Termo de Uso, na extensão do carrinho 1.0.1, no título da página, na tela Conta, no e-mail de suporte e no arquivo de jogos; "Lotérica Nova Tanabi" é o nome da lotérica e continua). Pasta: `Área de Trabalho\Mega-Sena- LotoVision` (OneDrive, aparece no PC House e no PC Arthur).
 
 > **ATENÇÃO: esta pasta contém senhas e dados de acesso** (arquivo `SENHAS E ACESSOS.txt`, gerado no próprio PC House, e o código VIP abaixo). Não repasse a pasta nem o .zip a terceiros.
 
@@ -140,7 +140,7 @@ Comando de todas: `powershell.exe -NoProfile -WindowStyle Hidden -ExecutionPolic
 - Atalho: ícone `icone-mega-vision.ico` em `C:\MegaSenaPremium` e em `OneDrive\Backup Nova Tanabi Premium Mega (Mega-Sena)`. Ao trocar, usar outro nome de arquivo.
 
 ### App de teste (artifact)
-- Link: https://claude.ai/artifact/ECBdNyhS5R6B3f8WwX35he — slug `6ad68886-e9d2-4b76-8a71-8d60f9c21275`, título "Nova Tanabi Premium · Mega", versão `1796596757-648a`, contract `0.0.0`, privado (owner).
+- Link: https://claude.ai/artifact/ECBdNyhS5R6B3f8WwX35he — slug `6ad68886-e9d2-4b76-8a71-8d60f9c21275`, título antigo "Nova Tanabi Premium · Mega", versão `1796596757-648a`, contract `0.0.0`, privado (owner).
 - Capabilities declaradas: **nenhuma** (`{}`). Banco (db): **não tem**; os dados ficam em `dados.json` dentro do próprio app.
 - Republicar do zero: no zip `01 - Codigo do app\codigo-app-MegaSena.zip`, pasta `1-app-de-teste-publicado` = os 10 arquivos exatos; publicar todos com `publish_files` (novo artifact) ou recompilar com `npm run build:teste` na pasta `app` do código.
 

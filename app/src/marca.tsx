@@ -16,7 +16,7 @@ export function CartaoLotoVision() {
     <div className="card lv-cartao">
       <div className="lv-faixa"><img src="marca/lotovision-logo.png" alt="LotoVision by Lotérica Nova Tanabi" /></div>
       <p className="lv-slogan">Inteligência para quem sonha.</p>
-      <p className="aviso" style={{ marginTop: 0 }}>O Nova Tanabi Premium faz parte da família LotoVision, by Lotérica Nova Tanabi. Acompanhe nossos canais:</p>
+      <p className="aviso" style={{ marginTop: 0 }}>O Mega-Vision faz parte da família LotoVision, by Lotérica Nova Tanabi. Acompanhe nossos canais:</p>
       <Canais />
     </div>
   );
