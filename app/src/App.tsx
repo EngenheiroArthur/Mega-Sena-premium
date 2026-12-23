@@ -68,7 +68,7 @@ export function App() {
   return (
     <>
       <header className="top">
-        <img src="icone-192.png" alt="" /><b>Nova Tanabi</b>{premium && <span className="badge">PREMIUM</span>}
+        <img src="icone-192.png?v=2" alt="" /><b>Nova Tanabi</b>{premium && <span className="badge">PREMIUM</span>}
         <span>Estudos para Mega-Sena</span>
       </header>
       <nav className="nav" aria-label="Seções">
