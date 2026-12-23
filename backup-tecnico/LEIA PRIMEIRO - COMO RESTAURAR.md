@@ -74,7 +74,7 @@ Regras e decisões permanentes do Antonio:
 | Pasta de trabalho | `OneDrive\Área de Trabalho\Mega-Sena- LotoVision\08 - PC Arthur - Documents MegaSena Premium` (fontes, dados, planilha de estudo, scripts; antes ficava em Documentos do PC Arthur) |
 | Filtros Cologa | `OneDrive\Área de Trabalho\02 - LOTÉRICA NOVA TANABI\Jogos\mega 2025.clg` e `...\Historico de boloes\Dezembro\Mega Virada\mega 31-11.clg` |
 | Planilhas | `OneDrive\A-Planilhas Acervo\Calculo acerto mega.xlsx` (base 2.650 concursos), `Cálculo Acerto MegaSena.xlsx` (antiga), `Resultado MegaSena.xlsx` (conferência), `arthur teste mega.xlsx` |
-| Extensão do carrinho | `OneDrive\Área de Trabalho\EXTENSÃO MEGASENA`. **O Chrome dos 2 PCs carrega a extensão desta pasta: não mover nem apagar** sem recarregar a extensão em chrome://extensions |
+| Extensão do carrinho | `OneDrive\Área de Trabalho\Mega-Sena- LotoVision\11 - Extensão do carrinho`: pasta `extensao-carrinho-mega` (a que o Chrome dos 2 PCs carrega: **não mover nem apagar** sem recarregar em chrome://extensions) e o zip para os clientes |
 
 ### Nuvem / Claude
 - Repositório: https://github.com/EngenheiroArthur/Mega-Sena-premium (privado, dono EngenheiroArthur).
@@ -172,10 +172,11 @@ Veja `CONFERENCIA SHA-256.txt` (index.html do zip × artifact publicado, e index
 | `03 - Dados (banco do app)` | Cópia de C:\MegaSenaPremium\dados (inclui matrizes) + `LEIA - COMO USAR ESTA PASTA DE DADOS.txt` |
 | `04 - Tarefas agendadas` | XML das 4 tarefas + reinstalar-tarefas.ps1 |
 | `05 - Atalhos` | Mega-Vision.lnk, abrir-mega.html, ícone |
-| `06 - Planilhas e fontes` | Planilhas do OneDrive, filtros Cologa da Mega, pasta EXTENSÃO MEGASENA |
+| `06 - Planilhas e fontes` | Planilhas do OneDrive, filtros Cologa da Mega |
 | `07 - Arquivos do projeto` | Pasta `megasena/` do projeto Claude (PDFs da conferência 95%, entregas, extensão, proposta LotoVision, estatística com ciclos, scripts de cálculo) |
 | `08 - PC Arthur - Documents MegaSena Premium` | Pasta de estudos que ficava em Documentos do PC Arthur (agora mora aqui) |
 | `10 - Programas e restauracao rapida` | node.exe (v24.23.0) e cloudflared.exe (2026.11.2), únicos programas de que o app depende; `RESTAURAR-RAPIDO.ps1` (copia para C:\MegaSenaPremium só se ela não existir, liga servidor e link e mostra o link novo); `LEIA - PROGRAMAS NECESSARIOS.txt` |
+| `11 - Extensão do carrinho` | Extensão que o Chrome carrega (`extensao-carrinho-mega`) e `extensao-carrinho-mega.zip` para os clientes. No zip completo de 23/12 19h46 ela ainda está na pasta 06 |
 | `Mega-Sena- LotoVision - BACKUP COMPLETO <data-hora>.zip` | Tudo acima num arquivo só; vale o mais recente. O anterior só é apagado com autorização por escrito do Antonio |
 
 ## 11. Restaurar do zero (PC novo)
