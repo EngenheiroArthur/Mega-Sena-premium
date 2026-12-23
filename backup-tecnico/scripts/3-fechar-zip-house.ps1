@@ -1,7 +1,7 @@
 # Roda no PC House depois que a pasta 08 (PC Arthur) sincronizou: grava a lista SHA-256 e o .zip unico.
 $desk = [Environment]::GetFolderPath('Desktop')
 $B = Join-Path $desk 'Mega-Sena- LotoVision'
-$nomeZip = 'Mega-Sena- LotoVision - BACKUP COMPLETO ' + (Get-Date -Format 'yyyy-MM-dd') + '.zip'
+$nomeZip = 'Mega-Sena- LotoVision - BACKUP COMPLETO ' + (Get-Date -Format 'yyyy-MM-dd-HHmm') + '.zip'
 $lista = Get-ChildItem $B -Recurse -File | Where-Object { $_.Name -notlike '*BACKUP COMPLETO*.zip' -and $_.Name -ne 'LISTA SHA-256 DE TODOS OS ARQUIVOS.txt' } | ForEach-Object {
   '{0}  {1}' -f (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower(), $_.FullName.Substring($B.Length+1) }
 $lista | Set-Content (Join-Path $B 'LISTA SHA-256 DE TODOS OS ARQUIVOS.txt') -Encoding UTF8

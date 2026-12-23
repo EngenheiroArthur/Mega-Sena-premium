@@ -50,9 +50,9 @@ Write-Output 'Depois rode C:\MegaSenaPremium\ligar-com-windows.ps1 (admin) para 
 L 'tarefas exportadas'
 # 5) atalhos
 $d5 = Join-Path $B '05 - Atalhos'; New-Item -ItemType Directory -Force $d5 | Out-Null
-Copy-Item (Join-Path $desk 'Mega-Sena - LotoVision.lnk') $d5 -Force -EA SilentlyContinue
+Copy-Item (Join-Path $desk 'Mega-Vision.lnk') $d5 -Force -EA SilentlyContinue
 $odb = Join-Path $env:OneDrive 'Backup Nova Tanabi Premium Mega (Mega-Sena)'
-Copy-Item (Join-Path $odb 'abrir-mega.html'), (Join-Path $odb 'icone-atalho.ico') $d5 -Force -EA SilentlyContinue
+Copy-Item (Join-Path $odb 'abrir-mega.html'), (Join-Path $odb 'icone-mega-vision.ico') $d5 -Force -EA SilentlyContinue
 L 'atalhos copiados'
 # 6) planilhas e fontes: copiadas pelo PC Arthur (script 2), porque no House os arquivos do OneDrive ficam so na nuvem e a copia trava.
 # 7) senhas e acessos (so neste PC/OneDrive)

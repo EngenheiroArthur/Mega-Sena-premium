@@ -1,6 +1,6 @@
 # LEIA PRIMEIRO – COMO RESTAURAR O MEGASENA PREMIUM (LotoVision)
 
-Backup técnico montado em 17/12/2026 e **refeito em 23/12/2026** (Brasília), já com as atualizações de 21/12 (limites de consulta e Estatística com ciclos). Pasta: `Área de Trabalho\Mega-Sena- LotoVision` (OneDrive, aparece no PC House e no PC Arthur).
+Backup técnico montado em 17/12/2026 e **refeito em 23/12/2026** (Brasília), já com as atualizações de 21/12 (limites de consulta e Estatística com ciclos) e, à noite, com o **ícone e o nome novos: Mega-Vision** (nome no celular e no atalho; o título dentro do app continua "Nova Tanabi Premium · Mega"). Pasta: `Área de Trabalho\Mega-Sena- LotoVision` (OneDrive, aparece no PC House e no PC Arthur).
 
 > **ATENÇÃO: esta pasta contém senhas e dados de acesso** (arquivo `SENHAS E ACESSOS.txt`, gerado no próprio PC House, e o código VIP abaixo). Não repasse a pasta nem o .zip a terceiros.
 
@@ -42,7 +42,7 @@ Regras e decisões permanentes do Antonio:
         │ backup diário e atalho → OneDrive
         ▼
  OneDrive (mesma conta nos 2 PCs)
-   Área de Trabalho\Mega-Sena - LotoVision.lnk  e  Backup Nova Tanabi Premium Mega (Mega-Sena)\abrir-mega.html
+   Área de Trabalho\Mega-Vision.lnk  e  Backup Nova Tanabi Premium Mega (Mega-Sena)\abrir-mega.html
         ▼
  PC ARTHUR  (estudos, planilhas, filtros Cologa, extensão do carrinho CAIXA)
    Extensão Chrome/Edge "carrinho Mega" → site loteriasonline.caixa.gov.br
@@ -58,14 +58,14 @@ Regras e decisões permanentes do Antonio:
 | Raiz do app | `C:\MegaSenaPremium` |
 | Site publicado (build) | `C:\MegaSenaPremium\app` (versão anterior em `app.bak-AAAAMMDD-HHMM`; guardar só a mais recente) |
 | Servidor que roda de fato | `C:\MegaSenaPremium\servidor\src` (cópia; **não** roda de `codigo`) |
-| Clone git / build | `C:\MegaSenaPremium\codigo` (código no ar = PR 13) |
+| Clone git / build | `C:\MegaSenaPremium\codigo` (código no ar = ramo `claude/project-thread-hrskip`, Mega-Vision) |
 | Banco do app (arquivos) | `C:\MegaSenaPremium\dados` (resultados.json, premios.json, convites.json, filtros.clg, acertos-base.json, codinomes.json, plano-gratis.json, uso.json, estado-atualizacao.json, matrizes\) |
 | Configuração / segredos | `C:\MegaSenaPremium\config.json` (porta 8788, ramo, segredoToken, segredoWebhook) |
 | Link atual dos clientes | `C:\MegaSenaPremium\link.txt` |
 | Logs | `C:\MegaSenaPremium\logs` (rotina.log, atualizacao.log, servidor.log, vigia.log, iniciar.log, tunel.log, backup.log) |
 | Backups de filtros/código | `C:\MegaSenaPremium\backups` (os antigos de 06 a 11/12 foram eliminados em 23/12) |
 | Backup diário dos dados | `OneDrive\Backup Nova Tanabi Premium Mega (Mega-Sena)\AAAA-MM-DD` (últimas 14) |
-| Atalho | `OneDrive\Área de Trabalho\Mega-Sena - LotoVision.lnk` e `OneDrive\Backup Nova Tanabi Premium Mega (Mega-Sena)\abrir-mega.html` |
+| Atalho | `OneDrive\Área de Trabalho\Mega-Vision.lnk` e `OneDrive\Backup Nova Tanabi Premium Mega (Mega-Sena)\abrir-mega.html` |
 | Vizinhos (NÃO mexer) | `C:\NovaTanabiPremium` (Lotofácil, porta 8787), `C:\QuinaPremium` (porta 8789) |
 
 ### PC Arthur (estudos)
@@ -115,13 +115,13 @@ Comando de todas: `powershell.exe -NoProfile -WindowStyle Hidden -ExecutionPolic
 | `instalar.ps1` | Instalação do zero: pastas, clone git, npm install, build, tarefas agendadas. |
 | `iniciar.ps1` | Sobe o servidor Node (porta 8788) e o cloudflared; grava link.txt, tunel.log, sinais iniciar-vivo.txt. |
 | `vigiar.ps1` | A cada 10 min: confere servidor/túnel, religa, atende pedido-reiniciar-servidor.txt / pedido-novo-link.txt, chama atalho.ps1. |
-| `atalho.ps1` | Atualiza o atalho "Mega-Sena - LotoVision" e o abrir-mega.html no OneDrive com o link atual. |
+| `atalho.ps1` | Atualiza o atalho "Mega-Vision" e o abrir-mega.html no OneDrive com o link atual. |
 | `atualizar.ps1` | Roda `update.ts`: busca concursos novos (CAIXA + conferência) e grava em dados\resultados.json. |
 | `backup.ps1` | Copia dados\ para o OneDrive (últimas 14 cópias). |
 | `atualizar-codigo.ps1` | Puxa código do ramo do config.json e reconstrói. **Não usar sem revisar** (ramo do config está velho e o servidor\src tem arquivos do PR 5). |
 | `verificar-versao.ps1` | Confere se o app servido é o build atual. |
 | `ligar-com-windows.ps1` | Passa as tarefas para S4U (ligar sem login). Precisa admin. |
-| `logs\publicar-estatistica.ps1` | Modelo de publicação só do app (trocar o ramo). |
+| `logs\publicar-app.ps1 -Ramo <ramo>` | Publica só o app, com backup antes, sem reiniciar servidor nem túnel (o link não muda). |
 | `08 - PC Arthur...\baixar_resultados.ps1` / `copiar_fontes.ps1` | Baixa histórico; copia as fontes Cologa/planilhas. |
 
 ## 7. O app
@@ -130,9 +130,14 @@ Comando de todas: `powershell.exe -NoProfile -WindowStyle Hidden -ExecutionPolic
 - Roda no PC House: `http://127.0.0.1:8788` local; público pelo link trycloudflare em `link.txt`.
 - **Link dos clientes em 23/12/2026:** https://souls-beth-msie-question.trycloudflare.com (muda a cada reinício do servidor; sempre ler link.txt).
 - Saúde: `http://127.0.0.1:8788/v1/saude` → `{"ok":true,"ultimoConcurso":N}`. Filtros: `/v1/filtros` (55, 14 grátis).
-- Código no ar: ramo `claude/project-thread-4veb4s` (PR 13, que contém os PRs 5–12). Os limites novos de consulta (PR 12) já estão em `servidor\src`, mas só valem depois do próximo reinício do servidor. PRs 3 e 4 já juntados em `app-igual-lotofacil`.
+- Código no ar: ramo `claude/project-thread-hrskip` (Mega-Vision, sobre o PR 13, que contém os PRs 5–12). Os limites novos de consulta (PR 12) já estão em `servidor\src`, mas só valem depois do próximo reinício do servidor. PRs 3 e 4 já juntados em `app-igual-lotofacil`.
 - Acesso por código de convite (`dados\convites.json`, relido a cada 10 min). Convite "Antonio" é admin.
-- Publicar só o app: backup de `app` → `app.bak-<data>`; em `codigo`: `git fetch origin <ramo>`; `git reset --hard FETCH_HEAD`; em `codigo\app`: `npm.cmd install` e `npm.cmd run build`; copiar `dist\assets` e `dist\index.html` para `C:\MegaSenaPremium\app` (manter assets antigos). Filtros: trocar `dados\filtros.clg`, `acertos-base.json`, `codinomes.json` (sem BOM; relidos em 10 min, sem reiniciar).
+- Publicar só o app: backup de `app` → `app.bak-<data>`; em `codigo`: `git fetch origin <ramo>`; `git reset --hard FETCH_HEAD`; em `codigo\app`: `npm.cmd install` e `npm.cmd run build`; copiar `dist\assets` os ícones, `manifest.webmanifest` e por último `dist\index.html` para `C:\MegaSenaPremium\app` (manter assets antigos). Filtros: trocar `dados\filtros.clg`, `acertos-base.json`, `codinomes.json` (sem BOM; relidos em 10 min, sem reiniciar).
+
+### Ícone e nome (Mega-Vision, 23/12/2026)
+- Originais aprovados em `icones-originais\mega-vision` no código (inclui icone-1024.png). Usar como estão, sem redesenhar, recolorir nem esticar.
+- App: `icone-192/512.png`, `icone-iphone-180.png`, `icone-android-512.png` (maskable), com `?v=2`. Ao trocar o desenho, aumentar esse número. Não mudar o `start_url`.
+- Atalho: ícone `icone-mega-vision.ico` em `C:\MegaSenaPremium` e em `OneDrive\Backup Nova Tanabi Premium Mega (Mega-Sena)`. Ao trocar, usar outro nome de arquivo.
 
 ### App de teste (artifact)
 - Link: https://claude.ai/artifact/ECBdNyhS5R6B3f8WwX35he — slug `6ad68886-e9d2-4b76-8a71-8d60f9c21275`, título "Nova Tanabi Premium · Mega", versão `1796596757-648a`, contract `0.0.0`, privado (owner).
@@ -149,7 +154,7 @@ Veja `CONFERENCIA SHA-256.txt` (index.html do zip × artifact publicado, e index
 - Nenhuma senha de Windows, CAIXA ou banco foi guardada aqui (e não deve ser).
 
 ## 9. Uso no dia a dia
-1. Clientes abrem o link (ou o atalho "Mega-Sena - LotoVision") e entram com o código de convite.
+1. Clientes abrem o link (ou o atalho "Mega-Vision") e entram com o código de convite.
 2. Resultados entram sozinhos após cada sorteio (ter/qui/sáb ~21h; confira `/v1/saude`). Se a CAIXA atrasar, a busca continua de hora em hora até 24h e às 9h.
 3. Se o PC House reiniciar ou faltar luz: ligar o PC (não liga sozinho); a Mega sobe sem login em ~1 min, **mas o link muda** e só chega ao OneDrive/atalho depois de fazer login no House. Ler `link.txt` e avisar os clientes.
 4. Para renovar convite: editar `validoAte` em `dados\convites.json` (backup `.bak-AAAAMMDDHHMM` antes).
@@ -166,19 +171,19 @@ Veja `CONFERENCIA SHA-256.txt` (index.html do zip × artifact publicado, e index
 | `02 - Servidor PC House` | Cópia de C:\MegaSenaPremium (scripts, config, link, app, servidor\src, logs, backups, codigo sem node_modules/.git) (sem os `app.bak` antigos) |
 | `03 - Dados (banco do app)` | Cópia de C:\MegaSenaPremium\dados (inclui matrizes) + `LEIA - COMO USAR ESTA PASTA DE DADOS.txt` |
 | `04 - Tarefas agendadas` | XML das 4 tarefas + reinstalar-tarefas.ps1 |
-| `05 - Atalhos` | Mega-Sena - LotoVision.lnk, abrir-mega.html, ícone |
+| `05 - Atalhos` | Mega-Vision.lnk, abrir-mega.html, ícone |
 | `06 - Planilhas e fontes` | Planilhas do OneDrive, filtros Cologa da Mega, pasta EXTENSÃO MEGASENA |
 | `07 - Arquivos do projeto` | Pasta `megasena/` do projeto Claude (PDFs da conferência 95%, entregas, extensão, proposta LotoVision, estatística com ciclos, scripts de cálculo) |
 | `08 - PC Arthur - Documents MegaSena Premium` | Pasta de estudos que ficava em Documentos do PC Arthur (agora mora aqui) |
 | `10 - Programas e restauracao rapida` | node.exe (v24.23.0) e cloudflared.exe (2026.11.2), únicos programas de que o app depende; `RESTAURAR-RAPIDO.ps1` (copia para C:\MegaSenaPremium só se ela não existir, liga servidor e link e mostra o link novo); `LEIA - PROGRAMAS NECESSARIOS.txt` |
-| `Mega-Sena- LotoVision - BACKUP COMPLETO 2026-12-23.zip` | Tudo acima num arquivo só |
+| `Mega-Sena- LotoVision - BACKUP COMPLETO <data-hora>.zip` | Tudo acima num arquivo só; vale o mais recente. O anterior só é apagado com autorização por escrito do Antonio |
 
 ## 11. Restaurar do zero (PC novo)
 **Atalho:** `10 - Programas e restauracao rapida\RESTAURAR-RAPIDO.ps1` faz os passos 1–3 e 5 sozinho (sem Git/npm; usa o app já compilado). Depois só falta reinstalar as tarefas (passo 4) e instalar Node e cloudflared de forma definitiva.
 
 1. Instalar Node.js 22+ (LTS), Git e cloudflared (`winget install Cloudflare.cloudflared`); entrar no GitHub (EngenheiroArthur) e no OneDrive.
 2. Copiar `02 - Servidor PC House\MegaSenaPremium` para `C:\MegaSenaPremium` e `03 - Dados (banco do app)` para `C:\MegaSenaPremium\dados`.
-3. Em `C:\MegaSenaPremium\codigo`: `git clone <bundle ou GitHub> .` e `git checkout claude/project-thread-4veb4s`; em `codigo\app`: `npm.cmd install`, `npm.cmd run build`; copiar `dist\*` para `C:\MegaSenaPremium\app`. Em `C:\MegaSenaPremium\servidor`: `npm.cmd install` se houver dependências.
+3. Em `C:\MegaSenaPremium\codigo`: `git clone <bundle ou GitHub> .` e `git checkout claude/project-thread-hrskip`; em `codigo\app`: `npm.cmd install`, `npm.cmd run build`; copiar `dist\*` para `C:\MegaSenaPremium\app`. Em `C:\MegaSenaPremium\servidor`: `npm.cmd install` se houver dependências.
 4. PowerShell como administrador: `04 - Tarefas agendadas\reinstalar-tarefas.ps1` (ou `instalar.ps1` + `ligar-com-windows.ps1`).
 5. `Start-ScheduledTask 'MegaSenaPremium - Servidor'`; em 1–2 min conferir `http://127.0.0.1:8788/v1/saude` e o link em `link.txt`; avisar o Antonio do link novo.
 6. Conferir que o último concurso bate com o da CAIXA. Se não, `Start-ScheduledTask 'MegaSenaPremium - Atualizar resultados'`.
