@@ -40,6 +40,10 @@ Abaixo 👇*Planilha* 👀, de fácil conferência no *computador* 👩‍💻, 
 
 💚Contendo *{mil(n)} Apostas🍀* de um *Fechamento* com *{len(dez)} dezenas* para a *{NOME} !!!!*
 
+🧠 *Como este bolão foi feito:*
+Nada aqui foi escolhido no palpite. Estudamos o *histórico da Mega-Sena*, analisamos o momento de cada dezena e usamos *matemática e método próprio* para montar o fechamento. Depois, *cada jogo foi conferido um a um*.
+É trabalho, dedicação e carinho em cada aposta. 🍀
+
 {'🎯 *'+BN+'*'+chr(10)+chr(10) if BN else ''}📅 *Concurso {CONC}*, sorteio *{SORTEIO_LONGO}*
 
 ⚠️Só adicionar o *resultado do concurso* 🔢 na *planilha* 👩‍💻 e a conferência é *automática* !!!!
