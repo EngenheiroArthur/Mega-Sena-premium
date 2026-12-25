@@ -4,6 +4,7 @@ uso: gerar_arquivos.py dados.json jogos.txt pasta_saida [--bolao N] [--exemplo]
 Com mais de um bolao no dia, use --bolao N para cada um (o primeiro e refeito com --bolao 1):
 sai em pasta_saida/Bolao N, com o numero no nome dos arquivos, no cartao, na mensagem e na planilha.
 Concurso, data, titulo, premio estimado (vazio = nao mostra) e tema (normal/virada) vem do dados.json.
+--pasta "Familia X" acrescenta um nome so na subpasta ("Bolao 2 - Familia X"), nunca no que vai para o cliente.
 DEPOIS DO SORTEIO: acrescente --resultado "01 02 03 04 05 06". Sai so "Conferência Mega-Sena N - Resultado CCCC.xlsx"
 (preenchida) e "Resumo Mega-Sena CCCC.txt". O valor dos premios vem da CAIXA (e as dezenas sao comparadas com as dela);
 se a CAIXA ainda nao publicou, o resumo sai avisando, e e so rodar de novo. --premios "quadra,quina,sena" informa a mao.
@@ -13,7 +14,7 @@ esses nomes tambem nas subpastas do dia."""
 import sys, re, math, random, tempfile, os, argparse, base64, subprocess, json, datetime, urllib.request
 AQUI=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,os.path.join(AQUI,'lib'))
 import xlsxwriter
-p=argparse.ArgumentParser(); p.add_argument('dados'); p.add_argument('jogos'); p.add_argument('saida'); p.add_argument('--bolao',type=int,default=0); p.add_argument('--exemplo',action='store_true'); p.add_argument('--resultado'); p.add_argument('--premios'); p.add_argument('--sem-caixa',action='store_true')
+p=argparse.ArgumentParser(); p.add_argument('dados'); p.add_argument('jogos'); p.add_argument('saida'); p.add_argument('--bolao',type=int,default=0); p.add_argument('--pasta',default=''); p.add_argument('--exemplo',action='store_true'); p.add_argument('--resultado'); p.add_argument('--premios'); p.add_argument('--sem-caixa',action='store_true')
 a=p.parse_args()
 C=json.load(open(a.dados,encoding='utf-8')); CONC,NOME,PRECO,DATA,HORA=C['concurso'],C['titulo'],C['preco'],C['data'],C['hora']
 VIR=C['tema']=='virada'
@@ -30,7 +31,7 @@ for j in jogos:
 if len(set(jogos))!=len(jogos): sys.exit('ha jogos repetidos')
 jogos.sort(); n=len(jogos); dez=sorted({d for j in jogos for d in j})
 BN=f'Bolão {a.bolao}' if a.bolao else ''; SUF=f' - {BN}' if BN else ''
-if BN: a.saida=os.path.join(a.saida,BN)
+if BN: a.saida=os.path.join(a.saida,BN+(f' - {a.pasta}' if a.pasta else ''))
 os.makedirs(a.saida,exist_ok=True); ex='EXEMPLO - ' if a.exemplo else ''
 def arq(x): return os.path.join(a.saida,ex+x)
 def mil(x): return f'{x:,}'.replace(',','.')
