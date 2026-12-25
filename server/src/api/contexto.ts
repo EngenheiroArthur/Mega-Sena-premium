@@ -5,10 +5,24 @@ import { carregar, dezenas } from '../results/store.ts';
 import type { Resultado } from '../results/types.ts';
 import type { Premios } from '../results/premio.ts';
 import { parseClg, autoUpdate, type Filter, type AcertosBase } from '../filters/clg.ts';
+import { regular, type RegulagemOpcoes } from '../filters/regulagem.ts';
 import { assignCodenames, publicView, slug, type Codenames, type PublicFilter } from '../filters/public.ts';
 
 /** faixa automática nas linhas (L01–L04), no ciclo e na média zero, pela chance de cada tamanho de grupo */
 export const LINHAS_AUTO = 0.975;
+
+/**
+ * Regulagem do Filtro Inteligente (segunda etapa): só vale com dados/regulagem.json = {"ligada": true, "piso": 0.9}.
+ * Sem o arquivo, desligada ou com valor inválido, os filtros ficam como o autoUpdate deixou.
+ */
+export function lerRegulagem(txt: string): RegulagemOpcoes | null {
+  try {
+    const r = JSON.parse(txt);
+    if (r?.ligada !== true) return null;
+    const piso = r.piso ?? 0.9;
+    return typeof piso === 'number' && piso >= 0.5 && piso <= 1 ? { piso } : null;
+  } catch { return null; }
+}
 
 export interface Contexto {
   resultados: Resultado[];
@@ -48,13 +62,16 @@ export async function carregarContexto(dir: URL): Promise<Contexto> {
   const base = JSON.parse(await ler('acertos-base.json')) as AcertosBase;
   const filtros = parseClg(clg);
   autoUpdate(filtros, hist, base, { linhasAuto: LINHAS_AUTO });
+  let regulagem: RegulagemOpcoes | null = null;
+  try { regulagem = lerRegulagem(await ler('regulagem.json')); } catch { /* sem o arquivo: desligada */ }
+  if (regulagem) regular(filtros, regulagem);
   let atuais: Codenames = {};
   try { atuais = JSON.parse(await ler('codinomes.json')); } catch { /* primeiro uso */ }
   const codinomes = assignCodenames(filtros, atuais);
   if (JSON.stringify(codinomes) !== JSON.stringify(atuais)) await writeFile(new URL('codinomes.json', dir), JSON.stringify(codinomes, null, 2) + '\n');
   const gratis = new Set<string>(JSON.parse(await ler('plano-gratis.json')));
-  const chave = `${hist.length}|${clg.length}|${JSON.stringify(base)}|${JSON.stringify(codinomes)}`;
-  if (cacheCobertura?.chave !== chave) cacheCobertura = { chave, publicos: publicView(clg, parseClg, hist, base, codinomes, 50, LINHAS_AUTO) };
+  const chave = `${hist.length}|${clg.length}|${JSON.stringify(base)}|${JSON.stringify(codinomes)}|${JSON.stringify(regulagem)}`;
+  if (cacheCobertura?.chave !== chave) cacheCobertura = { chave, publicos: publicView(clg, parseClg, hist, base, codinomes, 50, LINHAS_AUTO, regulagem) };
   const publicos = cacheCobertura.publicos;
   const porId = new Map<string, string>(filtros.filter((f) => f.kind !== 'other').map((f) => [slug(codinomes[f.name]), f.name]));
   let lista: Convite[] = [];

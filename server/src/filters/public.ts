@@ -1,6 +1,7 @@
 // O que o assinante pode ver de cada filtro: só o codinome (pedra preciosa) e a margem de cobertura.
 // Dezenas, faixas e regras nunca saem do servidor.
 import { valueOf, autoUpdate, type Filter, type AcertosBase } from './clg.ts';
+import { regular, type RegulagemOpcoes } from './regulagem.ts';
 import { contarAcertos, indexar } from '../engine/generate.ts';
 
 export interface PublicFilter { id: string; nome: string; cobertura: number | null; janela: number; ultimoPassou: boolean | null }
@@ -35,7 +36,7 @@ export const slug = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').to
  * Cobertura de cada filtro nos últimos `janela` concursos: o filtro é montado como estaria na véspera de cada
  * concurso (grupos dinâmicos, último concurso e ACERTO recalculados) e o resultado real é conferido nele.
  */
-export function publicView(clg: string, parse: (t: string) => Filter[], hist: ReadonlyArray<readonly number[]>, base: AcertosBase, names: Codenames, janela = 50, linhasAuto?: number): PublicFilter[] {
+export function publicView(clg: string, parse: (t: string) => Filter[], hist: ReadonlyArray<readonly number[]>, base: AcertosBase, names: Codenames, janela = 50, linhasAuto?: number, regulagem?: RegulagemOpcoes | null): PublicFilter[] {
   const n = hist.length, L = Math.min(janela, n - 1);
   const modelo = parse(clg).filter((f) => f.kind !== 'other');
   const ok = new Array(modelo.length).fill(0), conta = new Array(modelo.length).fill(0);
@@ -44,6 +45,7 @@ export function publicView(clg: string, parse: (t: string) => Filter[], hist: Re
     const antes = hist.slice(0, alvo), real = [...hist[alvo]].sort((a, b) => a - b);
     const f = parse(clg).filter((x) => x.kind !== 'other');
     autoUpdate(f, antes, base, linhasAuto ? { linhasAuto } : {});
+    if (regulagem) regular(f, regulagem);
     const ac = contarAcertos(real, indexar(antes));
     ultimo = f.map((x, i) => {
       if (x.semEfeito) return null; // grupo pequeno demais para reprovar: não conta neste concurso
