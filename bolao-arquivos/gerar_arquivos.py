@@ -40,10 +40,6 @@ Abaixo 👇*Planilha* 👀, de fácil conferência no *computador* 👩‍💻, 
 
 💚Contendo *{mil(n)} Apostas🍀* de um *Fechamento* com *{len(dez)} dezenas* para a *{NOME} !!!!*
 
-🧠 *Como este bolão foi feito:*
-Nada aqui foi escolhido no palpite. Estudamos o *histórico da Mega-Sena*, analisamos o momento de cada dezena e usamos *matemática e método próprio* para montar o fechamento. Depois, *cada jogo foi conferido um a um*.
-É trabalho, dedicação e carinho em cada aposta. 🍀
-
 {'🎯 *'+BN+'*'+chr(10)+chr(10) if BN else ''}📅 *Concurso {CONC}*, sorteio *{SORTEIO_LONGO}*
 
 ⚠️Só adicionar o *resultado do concurso* 🔢 na *planilha* 👩‍💻 e a conferência é *automática* !!!!
@@ -57,6 +53,29 @@ Nada aqui foi escolhido no palpite. Estudamos o *histórico da Mega-Sena*, anali
 🚨*OS PAGAMENTOS REFERENTES ÀS PREMIAÇÕES SERÃO EFETUADOS ATÉ 18:00hs do próximo dia útil!*🚨
 
 📺*Sorteio ao vivo no YouTube da CAIXA às {HORA}* !💻
+"""
+# mensagem especial: so na Mega da Virada; as outras usam a padrao acima
+if VIR: msg=f"""🎆 *MEGA DA VIRADA: NOSSO BOLÃO ESTÁ PRONTO!* 🎆
+
+Olá, pessoal! 💚
+
+{'🎯 *'+BN+'*'+chr(10)+chr(10) if BN else ''}São *{mil(n)} apostas* 🍀 em um *fechamento* com *{len(dez)} dezenas*{', para o prêmio estimado em *'+C['premio']+'*' if C.get('premio') else ''}!
+
+🧠 *Como este bolão foi feito:*
+Nada aqui foi escolhido no palpite. Estudamos o *histórico da Mega-Sena*, analisamos o momento de cada dezena e usamos *matemática e método próprio* para montar o fechamento. Depois, *cada jogo foi conferido um a um*.
+É trabalho, dedicação e carinho em cada aposta. 🍀
+
+📅 *Concurso {CONC}:* {SEM}, *{DATA}, às {HORA}*, ao vivo no YouTube da CAIXA 📺
+
+📲 *Para conferir:* abra a *planilha*, no computador ou no celular, e digite o resultado. A conferência é *automática*!
+
+🔢 As dezenas do bolão estão na imagem 👇
+
+➡️ Assim que os jogos forem processados no terminal, envio aqui o *comprovante de pagamento*.
+
+🚨 *As premiações serão pagas até as 18h do próximo dia útil.*
+
+Obrigado pela confiança. *Feliz Ano-Novo e muita sorte pra nós!* 🥂💚
 """
 if a.exemplo: msg='*[EXEMPLO - NÃO ENVIAR]*\n\n'+msg
 open(arq(f'Mensagem grupo Mega-Sena {n}{SUF}.txt'),'w',encoding='utf-8-sig',newline='').write(msg.replace('\n','\r\n'))
