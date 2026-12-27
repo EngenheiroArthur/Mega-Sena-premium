@@ -8,7 +8,7 @@ export function MinhasApostas({ atual, carregar, premium, irConta }: { atual: At
   const [lista, setLista] = useState(lerApostas);
   const [nome, setNome] = useState('');
   const [aviso, setAviso] = useState('');
-  const marcadas = atual.cartao.filter((e) => e !== 0).length;
+  const marcadas = atual.cartao.filter((e) => e === 1 || e === 2).length;
   const limite = premium ? LIMITE_APOSTAS.premium : LIMITE_APOSTAS.gratis;
   const [cheio, setCheio] = useState(false);
   const salvar = () => {
@@ -32,7 +32,7 @@ export function MinhasApostas({ atual, carregar, premium, irConta }: { atual: At
       {cheio && <p className="alerta">{premium ? `Você já tem ${lista.length} apostas guardadas, o máximo do Premium.` : 'No plano grátis você guarda 1 aposta.'} Apague uma abaixo ou guarde com o mesmo nome para substituir.{!premium && <> <button className="btn alt" onClick={irConta}>Ver o Premium (até {LIMITE_APOSTAS.premium})</button></>}</p>}
       {aviso && <p className="aviso">{aviso}</p>}
       {lista.length > 0 && <ul className="lista-apostas">{lista.map((a) => {
-        const fx = a.cartao.filter((e) => e === 1).length, tot = a.cartao.filter((e) => e !== 0).length;
+        const fx = a.cartao.filter((e) => e === 1).length, tot = a.cartao.filter((e) => e === 1 || e === 2).length;
         return (
           <li key={a.nome}>
             <div><b>{a.nome}</b><small>{tot} dezenas · {fx} fixas · {a.matriz === 'sena' ? 'completo' : `reduzido (${a.matriz})`}{a.jogos ? ` · ${a.jogos.length.toLocaleString('pt-BR')} jogos` : ''} · {new Date(a.quando).toLocaleDateString('pt-BR')}</small></div>

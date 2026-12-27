@@ -2,13 +2,22 @@
 // Fica separado das Pedras Preciosas (que são do app, secretas e comandadas pelos Reis).
 import { useEffect, useMemo, useState } from 'react';
 import { api } from '../api';
+import { lerRegulagem } from '../regulagem';
+import { HA_POUCO, saidasHaPouco } from '../../../server/src/studies/raiox.ts';
 import { CAMPOS, passa, type CampoFiltro, type MeusFiltrosCfg } from '../aposta';
 
 export function MeusFiltros({ jogos, aplicar }: { jogos: number[][]; aplicar: (l: number[][]) => void }) {
   const [cfg, setCfg] = useState<MeusFiltrosCfg>({});
   const [ultimo, setUltimo] = useState<number[]>([]);
-  useEffect(() => { api.painel().then((g) => setUltimo(g.ultimo.dezenas)).catch(() => {}); }, []);
-  const passam = useMemo(() => (Object.keys(cfg).length ? jogos.filter((j) => passa(j, cfg, ultimo)) : jogos), [jogos, cfg, ultimo]);
+  const [haPouco, setHaPouco] = useState<number[]>([]);
+  const [doPainel, setDoPainel] = useState(false);
+  useEffect(() => { Promise.all([api.painel(), api.historico(HA_POUCO)]).then(([g, h]) => {
+    setUltimo(g.ultimo.dezenas); setHaPouco(saidasHaPouco(h.map((s) => s.dezenas)));
+    // a regulagem dos relógios do Painel já vem preenchida aqui (vale até o próximo resultado); só corta ao aplicar
+    const reg = lerRegulagem(g.concurso);
+    if (Object.keys(reg).length) { setCfg((o) => ({ ...reg, ...o })); setDoPainel(true); }
+  }).catch(() => {}); }, []);
+  const passam = useMemo(() => (Object.keys(cfg).length ? jogos.filter((j) => passa(j, cfg, ultimo, haPouco)) : jogos), [jogos, cfg, ultimo, haPouco]);
   const liga = (c: CampoFiltro, on: boolean, padrao: [number, number]) => setCfg((o) => { const n = { ...o }; if (on) n[c] = padrao; else delete n[c]; return n; });
   const muda = (c: CampoFiltro, i: 0 | 1, v: number) => setCfg((o) => { const r = [...(o[c] ?? [0, 0])] as [number, number]; r[i] = v; return { ...o, [c]: r }; });
   const ativos = Object.keys(cfg).length;
@@ -16,6 +25,7 @@ export function MeusFiltros({ jogos, aplicar }: { jogos: number[][]; aplicar: (l
     <details className="meus-filtros" open>
       <summary>🛠️ Meus filtros <small>(suas próprias regras, separadas das Pedras)</small></summary>
       <p className="aviso">Corte a lista com regras simples que você escolhe. Isso não mexe nas Pedras Preciosas nem nos Reis: é um corte a mais, só seu.</p>
+      {doPainel && <p className="aviso"><b>Já vieram preenchidas as regulagens que você fez no Painel.</b> Elas só cortam quando você tocar em Aplicar.</p>}
       {CAMPOS.map((c) => {
         const r = cfg[c.id];
         return (

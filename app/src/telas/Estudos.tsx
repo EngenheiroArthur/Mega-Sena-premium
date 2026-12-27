@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { api, historicoCompleto, type Consulta, type Painel, type Resultado } from '../api';
 import { Cascata, CombinacoesRecorde, QuadroCiclos, useExtras } from './PainelCiclos';
-import { Mini, p2, N, K, useFixarToque } from '../comum';
-import { escolha, guardar, marcadas, limite, MAX_APOSTA } from '../escolha';
+import { Mini, p2, N, K } from '../comum';
+import { limite, marcadas, MAX_APOSTA, quantas, useCartao, useMeta } from '../escolha';
+import { BotaoLimpar, Dezena, LegendaToques, MiniToque } from '../toques';
 
 const NOMES: Record<number, string> = { 1: 'Dezena', 2: 'Dupla (duque)', 3: 'Trio', 4: 'Quadra', 5: 'Quina', 6: 'Sena' };
 /** Chance de um grupo de k dezenas sair junto num sorteio (1 dezena: 10%). */
@@ -23,16 +24,9 @@ export function Estudos({ premium, irConta, irJogos }: { premium: boolean; irCon
   const setJanela = (j: number | 'todos') => { if (!premium && j !== GRATIS) { setAvisoPremium(true); return; } setAvisoPremium(false); setJanelaBase(j); };
   useEffect(() => { if (premium) setJanelaBase((j) => (j === GRATIS ? 50 : j)); }, [premium]);
   const [erro, setErro] = useState('');
-  // a seleção é a mesma do "Faça seu jogo": começa com o que já está marcado lá e o que muda aqui aparece lá
-  const [sel, setSelBase] = useState<number[]>(() => marcadas(escolha().cartao));
-  const [avisoLimite, setAvisoLimite] = useState('');
-  const setSel = (f: (s: number[]) => number[]) => setSelBase((s) => {
-    const novo = f(s);
-    // fixas continuam fixas; as novas entram como variáveis; as desmarcadas saem do cartão
-    const c = escolha().cartao;
-    guardar({ cartao: c.map((e, i) => (novo.includes(i + 1) ? (e || 2) : 0)) });
-    return novo;
-  });
+  // a seleção é a mesma do "Faça seu jogo": o que se marca em qualquer tela aparece igual nas outras
+  const cartao = useCartao(), meta = useMeta();
+  const sel = useMemo(() => marcadas(cartao), [cartao]);
   const [comp, setComp] = useState<Consulta | null>(null);
   useEffect(() => { api.estudos(janela).then((x) => { setP(x); setErro(''); }).catch((e) => setErro(e.message)); }, [janela]);
   useEffect(() => {
@@ -47,16 +41,6 @@ export function Estudos({ premium, irConta, irJogos }: { premium: boolean; irCon
   const concurso = p?.concurso ?? 0;
   useEffect(() => { if (concurso) historicoCompleto(concurso).then(setTodos).catch(() => setTodos(null)); }, [concurso]);
   const extras = useExtras(todos, concurso);
-  const fixar = useFixarToque();
-  const alternar = (d: number) => {
-    const lim = limite(), travado = !!escolha().meta;
-    if (!sel.includes(d) && sel.length >= lim) {
-      setAvisoLimite(travado ? `No Faça seu jogo você escolheu jogar com ${lim} dezenas. Desmarque uma, ou aumente lá no Painel numérico.` : `Uma aposta da Mega-Sena tem no máximo ${MAX_APOSTA} dezenas.`);
-      return;
-    }
-    setAvisoLimite('');
-    setSel((s) => (s.includes(d) ? s.filter((x) => x !== d) : [...s, d].sort((a, b) => a - b)));
-  };
   if (erro) return <p className="erro">{erro}</p>;
   if (!p) return <p className="sub">Carregando…</p>;
   return (
@@ -64,7 +48,7 @@ export function Estudos({ premium, irConta, irJogos }: { premium: boolean; irCon
       <h1>Estatística e dados</h1>
       <p className="sub">Até o concurso {p.concurso}.{premium ? '' : ' Os últimos 10 concursos são grátis; as outras opções são do Premium.'}</p>
       <QuadroCiclos p={p} sel={sel} x={extras} />
-      <Cascata x={extras} sel={sel} tocar={(d, el) => { fixar(el); alternar(d); }} />
+      <Cascata x={extras} sel={sel} />
       <div className="row" style={{ marginBottom: 10 }}>
         <span className="aviso">Quantas vezes cada dezena saiu nos últimos</span>
         <div className="seg">{JANELAS.map((j) => <button key={j} className={!premium && j !== GRATIS ? 'bloq' : undefined} aria-pressed={janela === j} onClick={() => setJanela(j)} title={!premium && j !== GRATIS ? 'Só no Premium' : undefined}>{!premium && j !== GRATIS ? '🔒 ' : ''}{j === 'todos' ? 'Todos' : j}</button>)}</div>
@@ -72,20 +56,19 @@ export function Estudos({ premium, irConta, irJogos }: { premium: boolean; irCon
       </div>
       {avisoPremium && <p className="aviso premium-aviso">🔒 Ver os últimos 20, 30, 50, 100, 200 ou todos os concursos é do Premium. <button className="btn peq" onClick={irConta}>Ver o Premium</button></p>}
       <div className="comparar card">
-        {avisoLimite && <p className="erro" style={{ marginTop: 0 }}>{avisoLimite}</p>}
         {!sel.length ? (
           <p className="aviso" style={{ margin: 0 }}><b>Saíram juntas?</b> Toque em duas ou mais dezenas do quadro (por exemplo 10 e 53) e veja quantas vezes elas saíram no mesmo sorteio nos últimos 10, 20, 50 concursos e em toda a história.
             Cores: {LEGENDA}.</p>
         ) : (
           <>
             <div className="row" style={{ justifyContent: 'space-between' }}>
-              <span className="row" style={{ gap: 6 }}><b>{NOMES[sel.length] ?? `${sel.length} dezenas`}</b><Mini nums={sel} on={sel} /></span>
+              <span className="row" style={{ gap: 6 }}><b>{NOMES[sel.length] ?? `${sel.length} dezenas`}</b><Mini nums={sel} br={sel} fx={sel.filter((d) => cartao[d - 1] === 1)} /></span>
               <span className="row" style={{ gap: 6 }}>
                 {sel.length >= K && <button className="btn peq" onClick={irJogos}>Gerar jogos com estas {sel.length} →</button>}
-                <button className="btn alt peq" onClick={() => setSel(() => [])}>Limpar</button>
+                <BotaoLimpar className="btn alt peq" />
               </span>
             </div>
-            <small className="aviso">{escolha().meta ? `Marcadas ${sel.length} de ${limite()} (o que você escolheu no Faça seu jogo).` : `Marcadas ${sel.length}. Você pode marcar até ${MAX_APOSTA}, o máximo de uma aposta.`} Elas já aparecem no Faça seu jogo.</small>
+            <small className="aviso">{meta ? `Marcadas ${sel.length} de ${limite()} (o que você escolheu no Faça seu jogo).` : `Marcadas ${sel.length}. Você pode marcar até ${MAX_APOSTA}, o máximo de uma aposta.`} Elas já aparecem no Faça seu jogo e nas outras telas.</small>
             {sel.length > K && <p className="aviso" style={{ margin: 0 }}>Com mais de 6 dezenas não dá para saírem todas juntas num sorteio. A comparação "saíram juntas" vale para até 6; para o jogo, toque em <b>Gerar jogos</b>.</p>}
             {comp && comp.dezenas.join() === sel.join() && (
               <>
@@ -110,9 +93,10 @@ export function Estudos({ premium, irConta, irJogos }: { premium: boolean; irCon
       <div className="estudos-lado">
         <div>
         <div className="volante-cab"><b>Mega-Sena</b><small>presença nos últimos {p.janela === p.concurso ? 'todos os' : p.janela} jogos</small></div>
+        <LegendaToques />
         <div className="volante-grid">
         {[...p.dezenas].sort((a, b) => a.dezena - b.dezena).map((d) => (
-          <button key={d.dezena} className={`dz ${faixa((100 * d.recentes) / p.janela)} ${sel.includes(d.dezena) ? 'sel' : ''}`} aria-pressed={sel.includes(d.dezena)} onClick={(e) => { fixar(e.currentTarget); alternar(d.dezena); }}>
+          <Dezena key={d.dezena} d={d.dezena} como="button" className={`dz ${faixa((100 * d.recentes) / p.janela)}`}>
             <strong>{p2(d.dezena)}</strong>
             <span className="tags">
               {d.faltaNoCiclo && !p.ciclo.fechouAgora && <span className="tag c">C</span>}
@@ -124,12 +108,12 @@ export function Estudos({ premium, irConta, irJogos }: { premium: boolean; irCon
             <small className="longo">{d.atraso ? `atraso ${d.atraso}` : d.seguidas > 1 ? `saindo há ${d.seguidas}` : 'saiu no último'}</small>
             {/* no celular as 10 colunas do volante deixam pouco espaço: mostra o atraso em forma curta */}
             <small className="curto">{d.atraso ? `atr ${d.atraso}` : d.seguidas > 1 ? `seg ${d.seguidas}` : 'últ.'}</small>
-          </button>
+          </Dezena>
         ))}
         </div>
         <div className="volante-legenda"><span className="baixa">até 6,6%</span><span className="media">6,7–8,2%</span><span className="verde">8,3–10%</span><span className="alta">acima de 10%</span></div>
         <div className="tags-legenda" aria-label="O que significam as letras">
-          <span className="sel-conta" aria-live="polite"><span className="sel-amostra" aria-hidden="true" /> {sel.length} {sel.length === 1 ? 'selecionada' : 'selecionadas'}</span>
+          <span className="sel-conta" aria-live="polite"><b>{sel.length}</b> {sel.length === 1 ? 'marcada' : 'marcadas'}{quantas(cartao, 3) > 0 && <> · <b>{quantas(cartao, 3)}</b> {quantas(cartao, 3) === 1 ? 'excluída' : 'excluídas'}</>}</span>
           <span><span className="tag c">C</span> falta sair no ciclo</span>
           <span><span className="tag a">A</span> falta sair no ciclo das ausentes</span>
           <span><span className="tag r">R</span> saiu no último concurso</span>
@@ -147,7 +131,7 @@ export function Estudos({ premium, irConta, irJogos }: { premium: boolean; irCon
                 <b>{t.nome}</b>
                 {t.top.map((j) => (
                   <div key={j.dezenas.join('-')} className="junta">
-                    <Mini nums={j.dezenas} on={j.dezenas} />
+                    <MiniToque nums={j.dezenas} on />
                     <small>saiu {j.vezes} de {p.juntas!.janela} · <b className="pct">{pct1((100 * j.vezes) / p.juntas!.janela)}%</b></small>
                   </div>
                 ))}
@@ -157,7 +141,7 @@ export function Estudos({ premium, irConta, irJogos }: { premium: boolean; irCon
           </aside>
         )}
       </div>
-      <p className="aviso">Cores pela presença nos jogos escolhidos: {LEGENDA}. Toque nas dezenas para comparar. C falta no ciclo · A falta no ciclo das ausentes · R saiu no último concurso. Ciclo inverso: contando do último concurso para trás, as dezenas que ainda faltam para completar as 60.</p>
+      <p className="aviso">Cores pela presença nos jogos escolhidos: {LEGENDA}. Toque nas dezenas para marcar e comparar. C falta no ciclo · A falta no ciclo das ausentes · R saiu no último concurso. Ciclo inverso: contando do último concurso para trás, as dezenas que ainda faltam para completar as 60.</p>
     </>
   );
 }

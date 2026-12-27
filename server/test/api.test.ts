@@ -12,7 +12,7 @@ import { criarApi } from '../src/api/server.ts';
 import { assinarToken } from '../src/auth/token.ts';
 import { atualizar } from '../src/results/atualizar.ts';
 import { deveBuscar } from '../src/results/agenda.ts';
-import { esperando } from '../src/results/estado.ts';
+import { esperando, aguardandoOficial } from '../src/results/estado.ts';
 import { premioDe } from '../src/results/premio.ts';
 import type { Fonte, Resultado } from '../src/results/types.ts';
 
@@ -45,6 +45,14 @@ test('saúde, último resultado e prêmio do 3094 (acumulou)', async () => {
   assert.equal(p.json.premio.acumulou, true);
   assert.equal(p.json.premio.faixas[1].ganhadores, 98);
   assert.equal(p.json.premio.proximo.concurso, 3095);
+});
+
+test('painel: diz se o sorteio passa no filtro de cada medida, sem mandar faixa nem nome de filtro', async () => {
+  const p = await call('GET', '/v1/painel');
+  assert.deepEqual(p.json.noFiltro, { pares: true, soma: true, repetidas: true, primos: true, moldura: true });
+  const texto = JSON.stringify(p.json);
+  for (const f of ctx.filtros) if (f.kind !== 'other') assert.ok(!texto.includes(f.name) && !texto.includes(`"${ctx.codinomes[f.name]}"`));
+  assert.ok(!/"(min|max|faixa)"/.test(texto));
 });
 
 test('resultado de um concurso antigo, sem estimativa do próximo', async () => {
@@ -152,6 +160,24 @@ test('aviso da administração: o que está esperando e por quê', () => {
   const div = { ...est, pendentes: [{ concurso: 3096, motivo: 'divergência: caixa 1 2 3 x f2 1 2 4', desde: '08/12/2026 21:00' }] };
   assert.equal(esperando(div, 3095, prox, t('08/12/2026', 21))[0].alerta, true); // problema: acende na hora
   assert.deepEqual(esperando(est, 3096, { concurso: 3097, data: '10/12/2026' }, t('09/12/2026', 9)), []);
+});
+
+test('aviso dos clientes no Painel: só com resultado atrasado', () => {
+  const prox = { concurso: 3096, data: '08/12/2026' };
+  assert.equal(aguardandoOficial(3095, prox, { data: '08/12/2026', minuto: 21 * 60 }), null);
+  assert.deepEqual(aguardandoOficial(3095, prox, { data: '08/12/2026', minuto: 22 * 60 + 30 }), prox);
+  assert.deepEqual(aguardandoOficial(3095, prox, { data: '09/12/2026', minuto: 8 * 60 }), prox);
+  assert.equal(aguardandoOficial(3096, prox, { data: '09/12/2026', minuto: 8 * 60 }), null);
+});
+
+test('atualizar: "último" da CAIXA atrasado, mas o concurso seguinte já existe', async () => {
+  const r = (n: number, d: number[]): Resultado => ({ concurso: n, data: '08/12/2026', dezenas: d });
+  const m: Record<number, Resultado> = { 2: r(2, [1, 2, 3, 4, 5, 7]), 3: r(3, [1, 2, 3, 4, 5, 8]) };
+  const caixa: Fonte = { nome: 'caixa', latest: async () => m[2], get: async (n) => { if (!m[n]) throw new Error('404'); return m[n]; } };
+  const hist = [r(1, [1, 2, 3, 4, 5, 6])];
+  const rel = await atualizar(hist, caixa, [caixa]);
+  assert.deepEqual(rel.adicionados, [2, 3]);
+  assert.equal(rel.ultimoOficial, 3);
 });
 
 test('prêmio a partir da resposta da CAIXA', () => {

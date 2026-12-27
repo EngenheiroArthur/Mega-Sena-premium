@@ -16,8 +16,9 @@ import { Assinaturas } from '../auth/assinaturas.ts';
 import { preparar, gerar, ErroPedido, DESCRICAO, type PedidoJogos, type RespostaJogos, type Plano } from './jogos.ts';
 import { ContadorUso, ABAS } from './uso.ts';
 import { perguntar, EXEMPLOS } from '../studies/pergunta.ts';
+import { passaNoFiltro } from '../filters/public.ts';
 import { venceu, type Contexto } from './contexto.ts';
-import { lerEstado, esperando } from '../results/estado.ts';
+import { lerEstado, esperando, aguardandoOficial } from '../results/estado.ts';
 import { ipDe, Limitador, LIMITES_PADRAO, type Limites } from './limites.ts';
 
 export interface Config {
@@ -135,7 +136,7 @@ export function criarApi(ctx: () => Contexto, assinaturas: Assinaturas, cfg: Con
         return responder(res, 200, c.resultados.slice(desde - 1, desde - 1 + 500));
       }
       case 'GET /v1/painel':
-        return responder(res, 200, { ...geral(c.hist, ultimo.concurso, ultimo.data), premio: premioDe(c, ultimo.concurso) });
+        return responder(res, 200, { ...geral(c.hist, ultimo.concurso, ultimo.data), premio: premioDe(c, ultimo.concurso), aguardando: aguardandoOficial(ultimo.concurso, c.premios.proximo), noFiltro: passaNoFiltro(c.publicos, c.codinomes) });
       case 'GET /v1/resultado': {
         const n = Number(url.searchParams.get('concurso') ?? ultimo.concurso) || ultimo.concurso;
         const r = c.resultados[n - 1];

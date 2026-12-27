@@ -11,6 +11,10 @@ export function Canais() {
   return <div className="lv-canais">{CANAIS.map((c) => <a key={c.nome} href={c.url} target="_blank" rel="noopener" aria-label={`${c.nome} LotoVision`}><Icone d={c.d} /><span><b>{c.nome}</b><small>{c.sub}</small></span></a>)}</div>;
 }
 
+export function CanaisCurtos() {
+  return <div className="lv-curtos">{CANAIS.map((c) => <a key={c.nome} href={c.url} target="_blank" rel="noopener" aria-label={`${c.nome} LotoVision`}><Icone d={c.d} /></a>)}</div>;
+}
+
 export function CartaoLotoVision() {
   return (
     <div className="card lv-cartao">

@@ -17,6 +17,10 @@ export interface ResultadoCompleto extends Resultado { primeiro: number; ultimo:
 export interface Geral {
   concurso: number; data: string;
   premio?: Premio | null;
+  /** só quando o resultado do último sorteio está atrasado: o app aguarda o oficial da CAIXA */
+  aguardando?: { concurso: number; data: string } | null;
+  /** o último sorteio passa no filtro de cada medida? (sem faixas; servidor antigo não manda) */
+  noFiltro?: Partial<Record<'pares' | 'soma' | 'repetidas' | 'primos' | 'moldura', boolean>>;
   ultimo: { dezenas: number[]; perfil: Perfil; repetidas: number | null; voltaram: number[] };
   comum: { pares: number; soma: [number, number]; primos: number; moldura: number; repetidas: number };
   ciclo: { numero: number; concursos: number; fechouAgora: boolean; faltam: { dezena: number; atraso: number }[]; media: number; ultimos: number[] };
