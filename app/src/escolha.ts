@@ -20,10 +20,14 @@ function ler(): Escolha {
 }
 
 let atual: Escolha = ler();
+const ouvintes = new Set<() => void>();
+/** avisa quando a escolha muda (contador do menu) */
+export const ouvir = (f: () => void) => { ouvintes.add(f); return () => { ouvintes.delete(f); }; };
 export const escolha = () => atual;
 export function guardar(e: Partial<Escolha>) {
   atual = { ...atual, ...e };
   try { sessionStorage.setItem(CHAVE, JSON.stringify(atual)); } catch { /* sem armazenamento: vale até fechar o app */ }
+  ouvintes.forEach((f) => f());
 }
 /** dezenas marcadas (fixas e variáveis), em ordem */
 export const marcadas = (c: Estado[]) => c.flatMap((e, i) => (e ? [i + 1] : []));

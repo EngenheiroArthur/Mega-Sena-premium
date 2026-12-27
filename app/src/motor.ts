@@ -5,7 +5,7 @@ import { perguntar, EXEMPLOS } from '../../server/src/studies/pergunta.ts';
 import { analisar } from '../../server/src/studies/analise.ts';
 import { resumir } from '../../server/src/studies/resumo.ts';
 import { parseClg, autoUpdate, type Filter, type AcertosBase } from '../../server/src/filters/clg.ts';
-import { assignCodenames, publicView, slug, type Codenames } from '../../server/src/filters/public.ts';
+import { assignCodenames, publicView, passaNoFiltro, slug, type Codenames, type PublicFilter } from '../../server/src/filters/public.ts';
 import { preparar, gerar, DESCRICAO, ErroPedido, type PedidoJogos } from '../../server/src/api/jogos.ts';
 import { matrizCobertura, matrizRapida } from '../../server/src/engine/fechamento.ts';
 import { custo, LIMITE_GULOSO } from '../../server/src/engine/matrizes-custo.ts';
@@ -56,7 +56,7 @@ export const funcoes = {
     const r = porConcurso.get(concurso ?? ult[0]) ?? ult;
     return { concurso: r[0], data: r[1], dezenas: r[2], primeiro: D.resultados[0][0], ultimo: ult[0], premio: premio(r, r === ult) };
   },
-  painel: () => { const r = D.resultados.at(-1)!; return { ...geral(H, r[0], r[1]), premio: premio(r, true) }; },
+  painel: () => { const r = D.resultados.at(-1)!; return { ...geral(H, r[0], r[1]), premio: premio(r, true), noFiltro: passaNoFiltro(funcoes.filtros() as PublicFilter[], nomes) }; },
   pergunta: (texto: string) => ({ ...perguntar(H, String(texto).slice(0, 300)), exemplos: EXEMPLOS }),
   historico: (ultimos: number) => D.resultados.slice(-Math.max(1, Math.min(ultimos, D.resultados.length))).map((r) => ({ concurso: r[0], data: r[1], dezenas: r[2], rateio: r[3] })),
   consulta: (dezenas: number[]) => consultar(H, dezenas),
@@ -64,7 +64,7 @@ export const funcoes = {
     const j = janela === 'todos' ? H.length : Math.min(H.length, janela);
     return { ...painel(H, j), juntas: juntas(H, j) };
   },
-  filtros: () => {
+  filtros: (): unknown => {
     if (!cacheFiltros) cacheFiltros = publicView(D.clg, parseClg, H, D.base, nomes, 50, LINHAS_AUTO).map((f) => ({ ...f, liberado: true }));
     return cacheFiltros;
   },

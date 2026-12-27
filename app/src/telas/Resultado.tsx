@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api, type ResultadoCompleto } from '../api';
 import { Aviso, Mini, p2, TODAS, faixaPremio } from '../comum';
-import { CartaoPremio } from './Painel';
+import { CartaoPremio } from './CartaoPremio';
 
 export function Resultado({ premium }: { premium: boolean }) {
   const [r, setR] = useState<ResultadoCompleto | null>(null);

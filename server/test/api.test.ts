@@ -47,6 +47,14 @@ test('saúde, último resultado e prêmio do 3094 (acumulou)', async () => {
   assert.equal(p.json.premio.proximo.concurso, 3095);
 });
 
+test('painel: diz se o sorteio passa no filtro de cada medida, sem mandar faixa nem nome de filtro', async () => {
+  const p = await call('GET', '/v1/painel');
+  assert.deepEqual(p.json.noFiltro, { pares: true, soma: true, repetidas: true, primos: true, moldura: true });
+  const texto = JSON.stringify(p.json);
+  for (const f of ctx.filtros) if (f.kind !== 'other') assert.ok(!texto.includes(f.name) && !texto.includes(`"${ctx.codinomes[f.name]}"`));
+  assert.ok(!/"(min|max|faixa)"/.test(texto));
+});
+
 test('resultado de um concurso antigo, sem estimativa do próximo', async () => {
   const r = await call('GET', '/v1/resultado?concurso=3093');
   assert.equal(r.json.concurso, 3093);

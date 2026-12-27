@@ -1,0 +1,60 @@
+/* Menu do app: barra de baixo no celular (até 999 px) e menu à esquerda no computador (1000 px ou mais).
+   As medidas em rem são só do menu e do Painel: 1rem = 10 px no celular; no computador acompanha a tela
+   (10 px em 1920 x 1000). As outras páginas usam px e não mudam. */
+html{font-size:10px;--neon:#3df08f;--lat:23.6rem}
+.top .badge{color:#0a2a17;margin-left:0;font-size:12px;max-width:none}
+.nav{position:fixed;bottom:0;left:0;right:0;z-index:20;display:grid;grid-template-columns:1fr 1.15fr 1.25fr 1fr 1fr;align-items:center;gap:2px;background:rgba(3,17,10,.97);border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
+.nav button{position:relative;border:0;background:none;color:var(--mut);padding:6px 2px;min-height:54px;min-width:0;font-size:12.5px;line-height:1.15;display:grid;justify-items:center;align-content:center;gap:3px;text-align:center}
+.nav button[aria-current=page]{color:var(--g)}
+.nav svg{width:23px;height:23px}
+.nav button.destaque{background:linear-gradient(#ffe27a,#ffc400);color:#0a2a17;font-weight:800;border-radius:16px;min-height:60px;margin-top:-10px;box-shadow:0 0 16px rgba(255,214,0,.5)}
+.nav button.destaque[aria-current=page]{color:#0a2a17;outline:2px solid #fff}
+.nav .conta{position:absolute;top:-6px;right:-2px}
+.conta{min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:#0b7a43;color:#fff;border:2px solid #fff;font-size:12px;font-weight:800;line-height:18px;text-align:center}
+.mais-fundo{position:fixed;inset:0;z-index:19;background:rgba(0,10,5,.6)}
+.mais{position:absolute;right:8px;bottom:calc(78px + env(safe-area-inset-bottom));width:min(250px,calc(100vw - 16px));display:grid;gap:4px;padding:8px;border-radius:18px;background:#082315;border:2px solid var(--neon);box-shadow:0 0 20px rgba(61,240,143,.45)}
+.mais button{display:flex;align-items:center;gap:14px;min-height:54px;padding:8px 14px;border:0;border-radius:12px;background:none;color:var(--ink);font-size:17px;font-weight:600}
+.mais button[aria-current=page]{background:var(--card);color:var(--g)}
+.mais svg{width:24px;height:24px}
+.lateral{display:none}
+@media(min-width:1000px){
+  html{font-size:clamp(9.2px,min(calc(100vw/192),calc(100vh/100)),17px)}
+  body{padding-left:var(--lat)}
+  main{padding-bottom:40px}
+  .top,.nav,.mais-fundo{display:none}
+  .cascata{width:min(1240px,calc(100vw - var(--lat) - 48px));margin-inline:calc(50% - min(620px,(100vw - var(--lat))/2 - 24px))}
+  .lateral{position:fixed;inset:0 auto 0 0;z-index:30;width:var(--lat);display:flex;flex-direction:column;gap:1.2rem;padding:1.6rem 1.2rem 1.2rem;overflow-y:auto;background:linear-gradient(#05200f,#03130a);border-right:1px solid var(--line)}
+  .lateral-marca{display:flex;align-items:center;gap:1rem}
+  .lateral-marca img{width:5.2rem;height:5.2rem;border-radius:1.2rem}
+  .lateral-marca span{display:grid;line-height:1.15}.lateral-marca b{font-size:2.05rem}.lateral-marca small{font-size:1.25rem;color:var(--mut)}
+  .lateral-selo{justify-self:start;align-self:flex-start;margin-top:-.4rem;background:linear-gradient(#ffe27a,var(--g));color:#0a2a17;border-radius:2rem;padding:.3rem 1.1rem;font-weight:800;font-size:1.3rem}
+  .lateral nav{display:grid;gap:.5rem;margin-top:.8rem}
+  .lateral nav button{display:flex;align-items:center;gap:1.4rem;min-height:5.2rem;padding:0 1.4rem;border:0;border-radius:1.2rem;background:none;color:var(--ink);font-size:1.8rem;text-align:left}
+  .lateral nav button:hover{background:rgba(61,240,143,.08)}
+  .lateral nav button[aria-current=page]{background:#0f4a2c;color:var(--g)}
+  .lateral nav svg{width:2.4rem;height:2.4rem;flex:none}
+  .lateral nav button.destaque{background:linear-gradient(#ffe27a,#ffc400);color:#0a2a17;font-weight:800;box-shadow:0 0 1.6rem rgba(255,214,0,.45)}
+  .lateral nav button.destaque[aria-current=page]{outline:2px solid #fff;color:#0a2a17}
+  .lateral .conta{margin-left:auto;font-size:1.4rem;min-width:2.8rem;height:2.8rem;line-height:2.4rem;border-radius:1.4rem}
+  .lateral-consulta{display:grid;gap:.4rem;text-align:left;padding:1.4rem 1.5rem;border-radius:1.4rem;border:2px solid #b9ffd8;background:linear-gradient(150deg,#17a35c,#0a5c34);color:#fff;box-shadow:0 0 1.8rem rgba(61,240,143,.5)}
+  .lateral-consulta b{font-size:1.75rem;line-height:1.25}.lateral-consulta span{font-size:1.6rem;font-weight:700;color:#ffe27a}
+  .lateral-pe{margin-top:auto;display:grid;gap:.9rem;justify-items:center;text-align:center;color:var(--mut)}
+  .lateral-pe i{font-size:1.35rem;color:var(--ink)}.lateral-pe>small{font-size:1.2rem;line-height:1.4}
+  .lateral-logo{background:#050923;border-radius:1rem;padding:.9rem 1.2rem;display:flex;justify-content:center}.lateral-logo img{width:14rem;height:auto}
+  .lv-curtos{display:flex;gap:.8rem}
+  .lv-curtos a{display:grid;place-items:center;width:4.2rem;height:4.2rem;border-radius:1rem;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+  .lv-curtos svg{width:2rem;height:2rem}
+}
+/* computador com tela menor: menu estreito, com o nome embaixo do desenho */
+@media(min-width:1000px) and (max-width:1499px){
+  html{--lat:112px}
+  .lateral{padding:12px 8px;gap:8px}
+  .lateral-marca{flex-direction:column;gap:4px;text-align:center}.lateral-marca img{width:46px;height:46px}.lateral-marca b{font-size:14px}.lateral-marca small{display:none}
+  .lateral-selo{align-self:center;margin:0;font-size:11px}
+  .lateral nav{margin:0;gap:4px}
+  .lateral nav button{position:relative;flex-direction:column;justify-content:center;gap:3px;min-height:56px;padding:4px;font-size:13px;line-height:1.1;text-align:center}
+  .lateral nav svg{width:22px;height:22px}
+  .lateral .conta{position:absolute;top:-4px;right:0;margin:0;font-size:12px;min-width:22px;height:22px;line-height:18px}
+  .lateral-consulta{padding:8px 6px;text-align:center}.lateral-consulta b{font-size:13px}.lateral-consulta span{font-size:13px}
+  .lateral-pe i,.lateral-pe>small,.lv-curtos{display:none}.lateral-logo{padding:6px}.lateral-logo img{width:80px}
+}

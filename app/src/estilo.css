@@ -36,12 +36,7 @@ h1{font-size:24px;margin:4px 0 4px}.sub{color:var(--mut);margin:0 0 16px;font-si
 .aviso{font-size:12.5px;color:var(--mut)}
 .erro{color:var(--bad)}
 .big{font-size:40px;font-weight:800;color:var(--g);line-height:1}
-.nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:rgba(4,23,13,.96);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-.nav button{flex:1;border:0;background:none;color:var(--mut);padding:10px 4px;min-height:56px;font-size:12.5px;display:grid;justify-items:center;gap:2px}
-.nav button[aria-current=page]{color:var(--g)}
-.nav svg{width:22px;height:22px}
 textarea{width:100%;min-height:90px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;font:14px/1.4 inherit}
-@media(min-width:900px){.nav{position:sticky;top:57px;bottom:auto;max-width:980px;margin:0 auto;border:0;background:none}.nav button{flex-direction:row;font-size:15px}main{padding-bottom:40px}}
 .cortar{margin-top:12px;padding-top:12px;border-top:1px solid var(--line);display:grid;gap:8px}
 .cortar input,.campos input,.campos select{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;min-height:44px;font-size:16px}
 .cortar input{width:9em}
@@ -179,7 +174,6 @@ details.termo summary{cursor:pointer;font-weight:700;min-height:32px}
 .exemplos .chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:20px;padding:6px 12px;min-height:36px;font-size:13.5px}
 .resposta .voce{margin-top:0;color:var(--g);font-weight:700}
 .itens{padding-left:22px;margin:8px 0}.itens li{margin-bottom:6px}.itens small{color:var(--mut)}
-.nav button{font-size:11.5px}
 .ajuda a.btn{text-decoration:none;display:inline-flex;align-items:center}.ajuda .aviso a{color:var(--g)}
 .uso h3 small{font-weight:400;color:var(--mut);font-size:13px}.uso h4{margin:16px 0 8px}
 .uso-numeros{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
@@ -205,7 +199,6 @@ details.termo summary{cursor:pointer;font-weight:700;min-height:32px}
 .passo-num output{text-align:center;font-size:22px;font-weight:800}
 .painel-num-info{color:var(--mut);font-size:13px}
 .ball.travada{opacity:.15;cursor:not-allowed}
-@media(min-width:900px){.nav{background:rgba(4,23,13,.96);z-index:4;max-width:none;padding:0 max(0px,calc((100% - 980px)/2));border-bottom:1px solid var(--line)}}
 .custo-vivo{margin:4px 0;font-size:15px}.custo-vivo b{color:var(--g)}.custo-vivo small{color:var(--mut)}
 .bolso{display:grid;gap:6px;border-top:1px solid var(--line);padding-top:10px}
 .bolso input{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--sf);color:var(--ink);padding:0 12px;font:inherit;font-size:18px}
@@ -256,10 +249,6 @@ details.termo summary{cursor:pointer;font-weight:700;min-height:32px}
 .garantia-topo{display:grid;gap:6px;padding:10px;border-radius:12px;background:rgba(255,214,0,.08);margin-bottom:6px}.garantia-topo p{margin:0}.garantia-topo .ok{color:#7dffb5;font-weight:700}
 .garantia-topo .btn{justify-self:start}
 #passo-imprimir,#passo-carrinho,#passo-guardar{scroll-margin-top:135px}
-/* aba principal "Faça seu jogo" em destaque; nomes longos quebram em 2 linhas */
-.nav button{line-height:1.1;text-align:center}
-.nav button.destaque{background:linear-gradient(#ffe27a,#ffc400);color:#0a2a17;font-weight:800;border-radius:14px;margin:4px 2px;min-height:52px;box-shadow:0 0 14px rgba(255,214,0,.45)}
-.nav button.destaque[aria-current=page]{color:#0a2a17;outline:2px solid #fff}
 .seg button.bloq,.opcao.bloq{opacity:.55}
 .premium-aviso{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 /* Estatística e dados: quadro no formato do volante (5 x 5, 01 a 25) */

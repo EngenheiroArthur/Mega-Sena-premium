@@ -1,5 +1,6 @@
-import { AssinaturaRodape } from './marca';
-import { useEffect, useState } from 'react';
+import { AssinaturaRodape, CanaisCurtos } from './marca';
+import { useEffect, useState, useSyncExternalStore } from 'react';
+import { escolha, ouvir } from './escolha';
 import { api } from './api';
 import { Painel } from './telas/Painel';
 import { Pergunte } from './telas/Pergunte';
@@ -21,7 +22,12 @@ const ICONES: Record<Aba, string> = {
   jogos: 'M12 3v18 M3 12h18 M5 5l14 14 M19 5L5 19',
   conta: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M4 21c1-4 4-6 8-6s7 2 8 6',
 };
-const NOMES: Record<Aba, string> = { painel: 'Painel', pergunte: 'Pergunte', resultado: 'Conferir', estudos: 'Estatística e dados', filtros: 'Filtros', jogos: 'Faça seu jogo', conta: 'Conta' };
+const NOMES: Record<Aba, string> = { painel: 'Painel', pergunte: 'Pergunte', resultado: 'Conferir', estudos: 'Estatística', filtros: 'Filtros', jogos: 'Faça seu jogo', conta: 'Conta' };
+
+/** celular: barra de baixo (o resto fica em "Mais"); computador: menu à esquerda */
+const BARRA: Aba[] = ['painel', 'estudos', 'jogos', 'resultado'], MAIS: Aba[] = ['filtros', 'pergunte', 'conta'];
+const LATERAL: Aba[] = ['painel', 'estudos', 'jogos', 'filtros', 'resultado', 'pergunte', 'conta'];
+const Icone = ({ d, grosso }: { d: string; grosso?: boolean }) => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={grosso ? 3.5 : 2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>;
 
 // identificador aleatório do aparelho, só para contar pessoas (não tem nome nem dado pessoal)
 const visitante = (() => {
@@ -65,23 +71,46 @@ export function App() {
   }, []);
   // trocar de menu já descarta o que estava na tela: se há versão nova, aproveita e carrega ela
   const irPara = (a: Aba) => { if (nova) { location.hash = a; location.reload(); } else setAba(a); };
+  const [consulta, setConsulta] = useState(false);
+  const [mais, setMais] = useState(false);
+  const marcadasN = useSyncExternalStore(ouvir, () => escolha().cartao.filter(Boolean).length);
+  const ir = (a: Aba) => { setMais(false); setConsulta(false); irPara(a); };
+  const abrirConsulta = () => { if (aba === 'painel') setConsulta((c) => !c); else { setConsulta(true); setAba('painel'); } };
+  const item = (a: Aba, nome = NOMES[a]) => (
+    <button key={a} className={a === 'jogos' ? 'destaque' : undefined} aria-current={aba === a ? 'page' : undefined} onClick={() => ir(a)}>
+      <Icone d={ICONES[a]} /><span>{nome}</span>{a === 'jogos' && marcadasN > 0 && <b className="conta" aria-label={`${marcadasN} dezenas marcadas`}>{marcadasN}</b>}
+    </button>
+  );
+  const noMais = MAIS.includes(aba);
   return (
     <>
       <header className="top">
         <img src="icone-192.png?v=2" alt="" /><b>Mega-Vision</b>{premium && <span className="badge">PREMIUM</span>}
         <span>Estudos para Mega-Sena</span>
       </header>
+      {/* celular: barra de baixo */}
       <nav className="nav" aria-label="Seções">
-        {(Object.keys(NOMES) as Aba[]).map((a) => (
-          <button key={a} className={a === 'jogos' ? 'destaque' : undefined} aria-current={aba === a ? 'page' : undefined} onClick={() => irPara(a)}>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={ICONES[a]} /></svg>{NOMES[a]}
-          </button>
-        ))}
+        {BARRA.map((a) => item(a, a === 'jogos' ? 'Seu jogo' : NOMES[a]))}
+        <button aria-expanded={mais} aria-current={noMais ? 'page' : undefined} onClick={() => setMais((m) => !m)}><Icone d="M5 12h.01 M12 12h.01 M19 12h.01" grosso /><span>Mais</span></button>
       </nav>
+      {mais && <div className="mais-fundo" onClick={() => setMais(false)}><div className="mais" role="menu" onClick={(e) => e.stopPropagation()}>{MAIS.map((a) => item(a))}</div></div>}
+      {/* computador: menu à esquerda */}
+      <aside className="lateral">
+        <div className="lateral-marca"><img src="icone-192.png?v=2" alt="" /><span><b>Mega-Vision</b><small>by Lotérica Nova Tanabi</small></span></div>
+        {premium && <span className="lateral-selo">PREMIUM</span>}
+        <nav aria-label="Menu">{LATERAL.map((a) => item(a))}</nav>
+        <button className="lateral-consulta" aria-expanded={consulta && aba === 'painel'} onClick={abrirConsulta}><b>Minha combinação ainda está atrasada?</b><span>{consulta && aba === 'painel' ? 'Fechar a consulta' : 'Consulte aqui'}</span></button>
+        <div className="lateral-pe">
+          <div className="lateral-logo"><img src="marca/lotovision-logo.png" alt="LotoVision by Lotérica Nova Tanabi" /></div>
+          <i>Inteligência para quem sonha.</i>
+          <CanaisCurtos />
+          <small>18+ · Jogue com responsabilidade.<br />Estatísticas não preveem sorteios.</small>
+        </div>
+      </aside>
       <AvisoAdmin />
       {nova && <div className="versao-nova" role="status">Há uma versão nova do app. <button className="link" onClick={() => location.reload()}>Atualizar agora</button></div>}
-      <main className={aba === 'jogos' ? 'largo' : undefined}>
-        {aba === 'painel' && <Painel irJogos={() => setAba('jogos')} />}
+      <main className={aba === 'jogos' ? 'largo' : aba === 'painel' ? 'painel' : undefined}>
+        {aba === 'painel' && <Painel consulta={consulta} abrirConsulta={setConsulta} />}
         {aba === 'pergunte' && <Pergunte />}
         {aba === 'resultado' && <Resultado premium={premium} />}
         {aba === 'estudos' && <Estudos premium={premium} irConta={() => setAba('conta')} irJogos={() => irPara('jogos')} />}

@@ -61,3 +61,17 @@ export function publicView(clg: string, parse: (t: string) => Filter[], hist: Re
     return { id: slug(nome), nome, cobertura: conta[i] ? ok[i] / conta[i] : null, janela: L, ultimoPassou: ultimo[i] ?? null };
   });
 }
+
+/** filtro que olha cada medida do Raio-X do Painel */
+const FILTRO_DA_MEDIDA = { pares: 'IMPARES', soma: 'SOMA DEZENAS', repetidas: 'ULTIMO CONCURSO', primos: 'PRIMOS', moldura: 'MOLDURA' } as const;
+export type PassaNoFiltro = Partial<Record<keyof typeof FILTRO_DA_MEDIDA, boolean>>;
+/** Só "passa" ou "não passa" do último sorteio em cada medida (com o filtro como estava na véspera).
+ *  A faixa e o nome do filtro nunca saem do servidor; medida sem filtro fica de fora. */
+export function passaNoFiltro(publicos: PublicFilter[], names: Codenames): PassaNoFiltro {
+  const r: PassaNoFiltro = {};
+  for (const [medida, filtro] of Object.entries(FILTRO_DA_MEDIDA)) {
+    const p = names[filtro] && publicos.find((x) => x.id === slug(names[filtro]));
+    if (p && p.ultimoPassou !== null) r[medida as keyof PassaNoFiltro] = p.ultimoPassou;
+  }
+  return r;
+}
