@@ -1,6 +1,6 @@
 // Regulagem dos relógios do Raio-X (Painel). Preenche "Meus filtros" no Faça seu jogo e vale só até o
 // próximo resultado. Não corta nada sozinha: o corte acontece quando a pessoa toca em Aplicar.
-import type { Regulagem } from '../../server/src/studies/raiox.ts';
+import { REGULAVEIS, type Regulagem } from '../../server/src/studies/raiox.ts';
 
 const CHAVE = 'ntm-regulagem';
 interface Guardada { concurso: number; faixas: Regulagem }
@@ -9,7 +9,7 @@ const valida = (f: unknown): f is Regulagem => !!f && typeof f === 'object' && O
 export function lerRegulagem(concurso: number): Regulagem {
   try {
     const g = JSON.parse(localStorage.getItem(CHAVE) ?? 'null') as Guardada | null;
-    if (g && g.concurso === concurso && valida(g.faixas)) return g.faixas;
+    if (g && g.concurso === concurso && valida(g.faixas)) return Object.fromEntries(REGULAVEIS.flatMap((m) => (g.faixas[m] ? [[m, g.faixas[m]]] : [])));
   } catch { /* sem armazenamento */ }
   return {};
 }

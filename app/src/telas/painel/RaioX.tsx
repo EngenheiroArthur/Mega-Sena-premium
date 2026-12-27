@@ -2,13 +2,13 @@ import { useEffect, useMemo, useState } from 'react';
 import type { Geral } from '../../api';
 import { K } from '../../comum';
 import { guardarRegulagem, lerRegulagem } from '../../regulagem';
-import { andar, dentro, jogosQueFicam, LIMITES, MEDIDAS, montarTabela, REGULAVEIS, sorteiosQuePassam, type Faixa, type Medida, type Regulagem, type Regulavel, type Tabela } from '../../../../server/src/studies/raiox.ts';
+import { andar, dentro, jogosQueFicam, LIMITES, MEDIDAS, montarTabela, REGULAVEIS, saidasHaPouco, HA_POUCO, sorteiosQuePassam, type Faixa, type Medida, type Regulagem, type Regulavel, type Tabela } from '../../../../server/src/studies/raiox.ts';
 import type { Contas } from './dados';
 import { Abas, n1, useTamanho } from './pecas';
 import { Relogio } from './Relogio';
 
-const NOME: Record<Medida, string> = { pares: 'Pares', soma: 'Soma', repetidas: 'Repetidas', primos: 'Primos', moldura: 'Moldura', sequencia: 'Sequência', baixas: '01 a 30' };
-const TITULO: Record<Regulavel, string> = { pares: 'Pares / ímpares', soma: 'Soma', repetidas: 'Repetidas', primos: 'Primos', moldura: 'Moldura / centro' };
+const NOME: Record<Medida, string> = { pares: 'Pares', soma: 'Soma', recentes: 'Há pouco', primos: 'Primos', moldura: 'Moldura', sequencia: 'Sequência', baixas: '01 a 30' };
+const TITULO: Record<Regulavel, string> = { pares: 'Pares / ímpares', soma: 'Soma', recentes: 'Saíram há pouco', primos: 'Primos', moldura: 'Moldura / centro' };
 const VISTOS = 20;
 type Periodo = 1 | 10 | 15 | 20;
 
@@ -24,9 +24,9 @@ export function RaioX({ g, c }: { g: Geral; c: Contas }) {
   useEffect(() => {
     let vivo = true;
     setTabela(null);
-    montarTabela(g.ultimo.dezenas, () => new Promise((ok) => setTimeout(ok, 0))).then((t) => { if (vivo) setTabela(t); });
+    montarTabela(saidasHaPouco(c.hist), () => new Promise((ok) => setTimeout(ok, 0))).then((t) => { if (vivo) setTabela(t); });
     return () => { vivo = false; };
-  }, [g.ultimo.dezenas]);
+  }, [c.hist]);
   useEffect(() => { const t = setTimeout(() => guardarRegulagem(g.concurso, reg), 150); return () => { clearTimeout(t); guardarRegulagem(g.concurso, reg); }; }, [g.concurso, reg]);
 
   const ligadas = REGULAVEIS.filter((m) => reg[m]);
@@ -46,12 +46,12 @@ export function RaioX({ g, c }: { g: Geral; c: Contas }) {
         {REGULAVEIS.map((m) => {
           const { valores, normal } = l[m], janela = valores.slice(-periodo);
           const media = janela.reduce((a, b) => a + b, 0) / janela.length, ok = janela.filter((v) => dentro(v, normal)).length;
-          const v = periodo === 1 ? janela[0] : media, passa = g.noFiltro?.[m];
+          const v = periodo === 1 ? janela[0] : media, passa = m === 'recentes' ? undefined : g.noFiltro?.[m];
           const texto = periodo > 1 ? (m === 'soma' ? String(Math.round(media)) : n1(media)) : m === 'pares' || m === 'moldura' ? `${v} / ${K - v}` : String(v);
           return (
             <Relogio key={m} m={m} nome={TITULO[m]} valor={v} texto={texto} normal={normal} passos={reg[m] ? reg[m]![0] - normal[0] : null} mudar={(p) => mudar(m, p)}
               foraDoPadrao={periodo === 1 && !ok} etiqueta={periodo === 1 ? (ok ? 'NO PADRÃO' : 'FORA DO PADRÃO') : `${ok} de ${periodo} no padrão`}
-              linha={periodo > 1 ? `média dos ${periodo}` : passa === undefined ? '' : passa ? '✓ passa no filtro' : '✕ não passa no filtro'}
+              linha={periodo > 1 ? `média dos ${periodo}` : m === 'recentes' ? `nos ${HA_POUCO} sorteios antes` : passa === undefined ? '' : passa ? '✓ passa no filtro' : '✕ não passa no filtro'}
               ativo={aba === m} escolher={() => setAba(m)} />
           );
         })}

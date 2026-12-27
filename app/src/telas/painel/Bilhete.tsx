@@ -26,7 +26,7 @@ export function Bilhete({ g, pc }: { g: Geral; pc?: boolean }) {
 /** Os seis quadrinhos do sorteio (celular). */
 export function Quadrinhos({ g, c }: { g: Geral; c: Contas }) {
   const itens: [Medida, string, (v: number) => string][] = [
-    ['pares', 'Pares / ímpares', (v) => `${v} / ${K - v}`], ['soma', 'Soma', String], ['repetidas', 'Repetidas', String],
+    ['pares', 'Pares / ímpares', (v) => `${v} / ${K - v}`], ['soma', 'Soma', String], ['recentes', 'Saíram há pouco', String],
     ['primos', 'Primos', String], ['moldura', 'Moldura / centro', (v) => `${v} / ${K - v}`],
   ];
   const v = g.ultimo.voltaram, faixa = ([a, b]: readonly number[]) => (b - a === 1 ? `${a} ou ${b}` : `${a} a ${b}`);
@@ -37,7 +37,7 @@ export function Quadrinhos({ g, c }: { g: Geral; c: Contas }) {
     <div className="pn-seis">
       {itens.map(([m, nome, texto]) => { const { valores, normal } = c.leituras[m], x = valores[valores.length - 1]; return quadrinho(m, nome, texto(x), dentro(x, normal), faixa(normal)); })}
       {quadrinho('voltaram', 'Voltaram a sair', v.length ? v.map(p2).join(' ') : 'nenhuma', dentro(v.length, NORMAL_VOLTARAM), faixa(NORMAL_VOLTARAM), v.length === 1 || v.length === 2 ? '' : 'pn-nenhuma')}
-      <p>Voltaram a sair: dezenas do último sorteio que estavam há 20 ou mais concursos sem sair.</p>
+      <p>Saíram há pouco: quantas das 6 tinham saído nos 5 sorteios de antes. Voltaram a sair: dezenas do último sorteio que estavam há 20 ou mais concursos sem sair.</p>
     </div>
   );
 }

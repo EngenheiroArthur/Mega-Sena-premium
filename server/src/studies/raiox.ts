@@ -6,21 +6,26 @@ import { K, MOLDURA, N, PRIMOS, type Hist } from './painel.ts';
 const TODAS = Array.from({ length: N }, (_, i) => i + 1);
 
 // ---------- medidas ----------
-export type Medida = 'pares' | 'soma' | 'repetidas' | 'primos' | 'moldura' | 'sequencia' | 'baixas';
+export type Medida = 'pares' | 'soma' | 'recentes' | 'primos' | 'moldura' | 'sequencia' | 'baixas';
 export type Faixa = [number, number];
-export const MEDIDAS: Medida[] = ['soma', 'pares', 'repetidas', 'primos', 'moldura', 'sequencia', 'baixas'];
+export const MEDIDAS: Medida[] = ['soma', 'pares', 'recentes', 'primos', 'moldura', 'sequencia', 'baixas'];
 /** as cinco medidas que têm relógio e regulagem, na ordem da tela */
-export type Regulavel = 'pares' | 'soma' | 'repetidas' | 'primos' | 'moldura';
-export const REGULAVEIS: Regulavel[] = ['pares', 'soma', 'repetidas', 'primos', 'moldura'];
+export type Regulavel = 'pares' | 'soma' | 'recentes' | 'primos' | 'moldura';
+export const REGULAVEIS: Regulavel[] = ['pares', 'soma', 'recentes', 'primos', 'moldura'];
 /** menor e maior valor possível de cada medida */
-export const LIMITES: Record<Medida, Faixa> = { pares: [0, 6], soma: [21, 345], repetidas: [0, 6], primos: [0, 6], moldura: [0, 6], sequencia: [1, 6], baixas: [0, 6] };
+export const LIMITES: Record<Medida, Faixa> = { pares: [0, 6], soma: [21, 345], recentes: [0, 6], primos: [0, 6], moldura: [0, 6], sequencia: [1, 6], baixas: [0, 6] };
 
-/** Mede um jogo de 6 dezenas; `anterior` é o concurso de antes (só as repetidas precisam). */
-export function medir(ds: readonly number[], m: Medida, anterior: readonly number[]): number {
+/** "Saíram há pouco": quantas das 6 já tinham saído em algum dos 5 concursos de antes. */
+export const HA_POUCO = 5;
+/** as dezenas que saíram nos últimos 5 concursos antes do índice `ate` (sem ele) */
+export const saidasHaPouco = (hist: Hist, ate = hist.length): number[] => [...new Set(hist.slice(Math.max(0, ate - HA_POUCO), ate).flat())];
+
+/** Mede um jogo de 6 dezenas; `haPouco` são as dezenas dos 5 concursos de antes (só essa medida precisa). */
+export function medir(ds: readonly number[], m: Medida, haPouco: readonly number[]): number {
   switch (m) {
     case 'pares': return ds.filter((d) => d % 2 === 0).length;
     case 'soma': return ds.reduce((a, b) => a + b, 0);
-    case 'repetidas': return ds.filter((d) => anterior.includes(d)).length;
+    case 'recentes': return ds.filter((d) => haPouco.includes(d)).length;
     case 'primos': return ds.filter((d) => PRIMOS.has(d)).length;
     case 'moldura': return ds.filter((d) => MOLDURA.has(d)).length;
     case 'baixas': return ds.filter((d) => d <= 30).length;
@@ -49,12 +54,12 @@ export function faixaNormal(valores: readonly number[], m: Medida): Faixa {
 }
 
 export interface Leitura { valores: number[]; normal: Faixa }
-/** Os valores de cada medida em todos os concursos (as repetidas do concurso 1 contam 0) e a faixa normal. */
+/** Os valores de cada medida em todos os concursos (os 5 primeiros não têm 5 concursos antes e ficam fora da faixa) e a faixa normal. */
 export function leituras(hist: Hist): Record<Medida, Leitura> {
   const r = {} as Record<Medida, Leitura>;
   for (const m of MEDIDAS) {
-    const valores = hist.map((s, i) => medir(s, m, i ? hist[i - 1] : []));
-    r[m] = { valores, normal: faixaNormal(m === 'repetidas' ? valores.slice(1) : valores, m) };
+    const valores = hist.map((s, i) => medir(s, m, m === 'recentes' ? saidasHaPouco(hist, i) : []));
+    r[m] = { valores, normal: faixaNormal(m === 'recentes' ? valores.slice(HA_POUCO) : valores, m) };
   }
   return r;
 }
@@ -64,18 +69,18 @@ export const dentro = (v: number, [a, b]: Faixa) => v >= a && v <= b;
 
 // ---------- quantos jogos ficam ----------
 export type Regulagem = Partial<Record<Regulavel, Faixa>>;
-/** Quantos dos 50.063.860 jogos têm cada combinação de pares, primos, moldura, repetidas e soma. */
-export interface Tabela { celulas: { pares: number; primos: number; moldura: number; repetidas: number; acum: Float64Array }[]; total: number }
+/** Quantos dos 50.063.860 jogos têm cada combinação de pares, primos, moldura, saíram há pouco e soma. */
+export interface Tabela { celulas: { pares: number; primos: number; moldura: number; recentes: number; acum: Float64Array }[]; total: number }
 const SOMA_MAX = 345;
 
 /** Monta a tabela dezena por dezena (sem listar os 50 milhões de jogos). `pausa` devolve a vez à tela. */
-export async function montarTabela(ultimo: readonly number[], pausa?: () => Promise<void>): Promise<Tabela> {
-  // estado[k]: jogos parciais com k dezenas, separados por (pares, primos, moldura, repetidas) e pela soma
+export async function montarTabela(haPouco: readonly number[], pausa?: () => Promise<void>): Promise<Tabela> {
+  // estado[k]: jogos parciais com k dezenas, separados por (pares, primos, moldura, saíram há pouco) e pela soma
   const estado: Map<number, Float64Array>[] = Array.from({ length: K + 1 }, () => new Map());
   estado[0].set(0, Float64Array.of(1));
   const tamanho = (k: number) => Math.min(SOMA_MAX, k * N) + 1;
   for (const d of TODAS) {
-    const passo = (d % 2 === 0 ? 1 : 0) + (PRIMOS.has(d) ? 7 : 0) + (MOLDURA.has(d) ? 49 : 0) + (ultimo.includes(d) ? 343 : 0);
+    const passo = (d % 2 === 0 ? 1 : 0) + (PRIMOS.has(d) ? 7 : 0) + (MOLDURA.has(d) ? 49 : 0) + (haPouco.includes(d) ? 343 : 0);
     for (let k = K - 1; k >= 0; k--) {
       for (const [c, de] of estado[k]) {
         let para = estado[k + 1].get(c + passo);
@@ -92,7 +97,7 @@ export async function montarTabela(ultimo: readonly number[], pausa?: () => Prom
     let a = 0;
     for (let s = 0; s < v.length; s++) { a += v[s]; acum[s] = a; }
     total += a;
-    return { pares: c % 7, primos: Math.floor(c / 7) % 7, moldura: Math.floor(c / 49) % 7, repetidas: Math.floor(c / 343), acum };
+    return { pares: c % 7, primos: Math.floor(c / 7) % 7, moldura: Math.floor(c / 49) % 7, recentes: Math.floor(c / 343), acum };
   });
   return { celulas, total };
 }
@@ -105,7 +110,7 @@ export function jogosQueFicam(t: Tabela, r: Regulagem): number {
     if (r.pares && !dentro(c.pares, r.pares)) continue;
     if (r.primos && !dentro(c.primos, r.primos)) continue;
     if (r.moldura && !dentro(c.moldura, r.moldura)) continue;
-    if (r.repetidas && !dentro(c.repetidas, r.repetidas)) continue;
+    if (r.recentes && !dentro(c.recentes, r.recentes)) continue;
     n += c.acum[Math.min(s1, c.acum.length - 1)] - (s0 > 0 ? c.acum[Math.min(s0 - 1, c.acum.length - 1)] : 0);
   }
   return n;
@@ -119,8 +124,8 @@ export function sorteiosQuePassam(l: Record<Medida, Leitura>, r: Regulagem, quan
   return v;
 }
 
-/** começo e fim de cada relógio: fora daí quase não há sorteio (soma) ou nunca houve (5 repetidas) */
-export const MOSTRADOR: Record<Regulavel, Faixa> = { pares: [0, 6], soma: [78, 288], repetidas: [0, 4], primos: [0, 6], moldura: [0, 6] };
+/** começo e fim de cada relógio: fora daí quase não há sorteio (soma) */
+export const MOSTRADOR: Record<Regulavel, Faixa> = { pares: [0, 6], soma: [78, 288], recentes: [0, 6], primos: [0, 6], moldura: [0, 6] };
 /** Anda a regulagem `passos` a partir da faixa normal, sem sair do mostrador do relógio. */
 export function andar(normal: Faixa, m: Regulavel, passos: number): Faixa {
   const [min, max] = MOSTRADOR[m], p = Math.max(min - normal[0], Math.min(max - normal[1], passos));

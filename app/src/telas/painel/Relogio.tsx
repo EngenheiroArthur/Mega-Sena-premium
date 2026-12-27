@@ -84,9 +84,9 @@ export function Relogio({ m, nome, valor, texto, normal, passos, mudar, foraDoPa
           <path className="s-saiu" d={`M${CX} 17l5 8.5h-10z`} transform={giro((gomo + 0.5) / GOMOS)} />
         </svg>
         <b className="pn-relogio-valor">{texto}</b>
-        <small className="pn-ponta a">{MOSTRADOR[m][0]}</small><small className="pn-ponta b">{MOSTRADOR[m][1]}{m === 'repetidas' && '+'}</small>
+        <small className="pn-ponta a">{MOSTRADOR[m][0]}</small><small className="pn-ponta b">{MOSTRADOR[m][1]}</small>
         <em>{etiqueta}</em>
-        <small className="pn-relogio-normal">normal: {m === 'repetidas' ? `${normal[0]} ou ${normal[1]}` : `${normal[0]} a ${normal[1]}`}</small>
+        <small className="pn-relogio-normal">normal: {normal[1] - normal[0] === 1 ? `${normal[0]} ou ${normal[1]}` : `${normal[0]} a ${normal[1]}`}</small>
       </button>
       <div className="pn-relogio-linha">{jogo ? <>jogo: <b>{jogo[0]} a {jogo[1]}</b><button type="button" aria-label={`Tirar a regulagem de ${nome}`} onClick={() => mudar(null)}>×</button></> : linha}</div>
       <div className="pn-relogio-bot">{botao(-1, '−', 'menos')}{botao(1, '+', 'mais')}</div>

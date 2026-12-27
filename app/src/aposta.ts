@@ -124,27 +124,29 @@ export const apagarAposta = (nome: string) => { try { localStorage.setItem(CHAVE
 const PRIMOS = new Set([2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59]);
 /** borda do volante da Mega (6 linhas x 10 colunas): 28 dezenas */
 const MOLDURA = new Set(Array.from({ length: DEZ }, (_, i) => i + 1).filter((d) => d <= 10 || d >= 51 || d % 10 === 1 || d % 10 === 0));
-export type CampoFiltro = 'soma' | 'pares' | 'primos' | 'moldura' | 'repetidas' | 'sequencia';
+export type CampoFiltro = 'soma' | 'pares' | 'primos' | 'moldura' | 'repetidas' | 'recentes' | 'sequencia';
 export const CAMPOS: { id: CampoFiltro; nome: string; ajuda: string; min: number; max: number; padrao: [number, number] }[] = [
   { id: 'soma', nome: 'Soma das dezenas', ajuda: 'metade dos sorteios fica entre 155 e 211; 8 em 10 entre 132 e 234', min: 21, max: 345, padrao: [132, 234] },
   { id: 'pares', nome: 'Pares', ajuda: 'o mais comum é 2, 3 ou 4 (79% dos sorteios)', min: 0, max: 6, padrao: [2, 4] },
   { id: 'primos', nome: 'Primos', ajuda: '17 primos de 02 a 59; o mais comum é 1 a 3 (83%)', min: 0, max: 6, padrao: [1, 3] },
   { id: 'moldura', nome: 'Na moldura', ajuda: '28 dezenas da borda do volante; o mais comum é 2 a 4 (80%)', min: 0, max: 6, padrao: [2, 4] },
   { id: 'repetidas', nome: 'Repetidas do último concurso', ajuda: 'o mais comum é 0 ou 1 (91%)', min: 0, max: 6, padrao: [0, 1] },
+  { id: 'recentes', nome: 'Saíram há pouco', ajuda: 'dezenas que saíram nos últimos 5 concursos; o mais comum é 1 a 3 (79%)', min: 0, max: 6, padrao: [1, 3] },
   { id: 'sequencia', nome: 'Maior sequência seguida', ajuda: 'ex.: 14 15 16 = 3; o mais comum é 1 ou 2 (97%)', min: 1, max: 6, padrao: [1, 2] },
 ];
-export function medida(j: number[], campo: CampoFiltro, ultimo: number[]): number {
+export function medida(j: number[], campo: CampoFiltro, ultimo: number[], haPouco: number[]): number {
   switch (campo) {
     case 'soma': return j.reduce((a, b) => a + b, 0);
     case 'pares': return j.filter((d) => d % 2 === 0).length;
     case 'primos': return j.filter((d) => PRIMOS.has(d)).length;
     case 'moldura': return j.filter((d) => MOLDURA.has(d)).length;
     case 'repetidas': return j.filter((d) => ultimo.includes(d)).length;
+    case 'recentes': return j.filter((d) => haPouco.includes(d)).length;
     case 'sequencia': { const s = [...j].sort((a, b) => a - b); let m = 1, c = 1; for (let i = 1; i < s.length; i++) { c = s[i] === s[i - 1] + 1 ? c + 1 : 1; m = Math.max(m, c); } return m; }
   }
 }
 export type MeusFiltrosCfg = Partial<Record<CampoFiltro, [number, number]>>;
-export const passa = (j: number[], cfg: MeusFiltrosCfg, ultimo: number[]) => Object.entries(cfg).every(([c, [a, b]]) => { const v = medida(j, c as CampoFiltro, ultimo); return v >= a && v <= b; });
+export const passa = (j: number[], cfg: MeusFiltrosCfg, ultimo: number[], haPouco: number[]) => Object.entries(cfg).every(([c, [a, b]]) => { const v = medida(j, c as CampoFiltro, ultimo, haPouco); return v >= a && v <= b; });
 
 // ---- Verificar garantia ----
 export interface Garantia { condicao: number; casos: number; garante: number; dist: Record<number, number> }
