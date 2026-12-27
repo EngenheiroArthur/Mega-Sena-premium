@@ -2,7 +2,8 @@
 import { p2, TODAS } from '../../comum';
 import type { BarrasCiclo } from '../../../../server/src/studies/raiox.ts';
 import type { Contas } from './dados';
-import { AteOnde, Bola, n1 } from './pecas';
+import { Dezena } from '../../toques';
+import { AteOnde, BolaToque, n1 } from './pecas';
 
 /** até quantas dezenas faltando cabem em bolinhas com o atraso; acima disso, o mini volante mostra todas */
 const MAX_BOLAS = 12;
@@ -25,11 +26,11 @@ function Barras({ b, fechouAgora }: { b: BarrasCiclo; fechouAgora: boolean }) {
 }
 
 const Faltam = ({ n }: { n: number }) => <b className="pn-faltam">{n === 1 ? 'Falta 1' : `Faltam ${n}`}</b>;
-const BolasFaltam = ({ f }: { f: { dezena: number; atraso: number }[] }) => <div className="pn-faltam-bolas">{f.map((x) => <span key={x.dezena}><Bola d={x.dezena} /><small>{x.atraso} sem sair</small></span>)}</div>;
+const BolasFaltam = ({ f }: { f: { dezena: number; atraso: number }[] }) => <div className="pn-faltam-bolas">{f.map((x) => <span key={x.dezena}><BolaToque d={x.dezena} /><small>{x.atraso} sem sair</small></span>)}</div>;
 
 /** Muitas dezenas faltando (ciclo novo): as 60 no formato do volante, acesas as que faltam. Tamanho sempre igual. */
 function MiniVolante({ faltam }: { faltam: number[] }) {
-  return <div className="pn-mini-volante" role="img" aria-label={`Faltam: ${faltam.map(p2).join(', ')}`}>{TODAS.map((d) => <i key={d} className={faltam.includes(d) ? 'acesa' : ''}>{p2(d)}</i>)}</div>;
+  return <div className="pn-mini-volante" role="group" aria-label={`Faltam: ${faltam.map(p2).join(', ')}`}>{TODAS.map((d) => <Dezena key={d} d={d} className={faltam.includes(d) ? 'acesa' : ''} />)}</div>;
 }
 
 function Topo({ titulo, b, concurso, proximo, solto }: { titulo: string; b: BarrasCiclo; concurso: number; proximo: number; solto?: boolean }) {
@@ -52,7 +53,7 @@ export function CicloDezenas({ c, concurso, proximo, solto }: { c: Contas; concu
         {ciclo.fechouAgora ? (
           <>
             <div className="pn-fechado">CICLO {ciclo.numero} FECHADO</div>
-            <div className="pn-fechou-com"><span>{ciclo.fechou.length === 1 ? 'Fechou com a dezena' : 'Fechou com as dezenas'}</span>{ciclo.fechou.map((d) => <i key={d}>{p2(d)}</i>)}</div>
+            <div className="pn-fechou-com"><span>{ciclo.fechou.length === 1 ? 'Fechou com a dezena' : 'Fechou com as dezenas'}</span>{ciclo.fechou.map((d) => <Dezena key={d} d={d} className="fechou-roxa" />)}</div>
             <p className="pn-ciclo-nota">Saíram as 60 em {ciclo.concursos} concursos. O ciclo {ciclo.numero + 1} começa no concurso {proximo}.</p>
           </>
         ) : faltam.length <= MAX_BOLAS ? <><Faltam n={faltam.length} /><BolasFaltam f={faltam} /></>
@@ -69,7 +70,7 @@ export function CicloInverso({ c, concurso, proximo, solto }: { c: Contas; concu
       <Topo titulo="Ciclo inverso" b={b} concurso={concurso} proximo={proximo} solto={solto} />
       <Barras b={b} fechouAgora={b.fechouAgora} />
       <div className="pn-ciclo-pe pn-inverso-pe">
-        {b.fechouAgora && <div className="pn-fechou-com"><span>{b.fechou.length === 1 ? 'Fechou com a dezena' : 'Fechou com as dezenas'}</span>{b.fechou.map((d) => <i key={d}>{p2(d)}</i>)}</div>}
+        {b.fechouAgora && <div className="pn-fechou-com"><span>{b.fechou.length === 1 ? 'Fechou com a dezena' : 'Fechou com as dezenas'}</span>{b.fechou.map((d) => <Dezena key={d} d={d} className="fechou-roxa" />)}</div>}
         <div className="pn-faltam-lin"><Faltam n={faltam.length} /><BolasFaltam f={faltam} /></div>
       </div>
     </section>
@@ -82,7 +83,7 @@ export function CicloAusentes({ c }: { c: Contas }) {
   return (
     <p className="pn-ausentes">
       <b>Ciclo das ausentes {a.numero}:</b>{' '}
-      {a.fechouAgora ? <>fechou com {a.fechou.map((d) => <Bola key={d} d={d} />)}</> : <>{a.faltam.length === 1 ? 'falta' : 'faltam'} {a.faltam.map((d) => <Bola key={d} d={d} />)}</>}{' '}
+      {a.fechouAgora ? <>fechou com {a.fechou.map((d) => <BolaToque key={d} d={d} tipo="fechou-roxa" />)}</> : <>{a.faltam.length === 1 ? 'falta' : 'faltam'} {a.faltam.map((d) => <BolaToque key={d} d={d} />)}</>}{' '}
       <span>média {n1(a.barras.media)} · maior {a.barras.maior}</span>
     </p>
   );

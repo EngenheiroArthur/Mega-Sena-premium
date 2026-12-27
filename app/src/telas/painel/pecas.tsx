@@ -1,11 +1,14 @@
 // Peças pequenas do Painel: bolinha, cabeçalho de quadro, texto que se ajusta e medida de tamanho.
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { p2 } from '../../comum';
+import { Dezena } from '../../toques';
 
 export const n1 = (x: number) => x.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 export const fmt = (x: number) => x.toLocaleString('pt-BR');
 export const nomeTam = (k: number) => ({ 1: 'Dezena', 2: 'Dupla', 3: 'Trio', 4: 'Quadra', 5: 'Quina', 6: 'Sena' } as Record<number, string>)[k] ?? `${k} dezenas`;
 export const Bola = ({ d, tipo = '' }: { d: number; tipo?: string }) => <i className={`pn-bola ${tipo}`}>{p2(d)}</i>;
+/** bolinha que aceita os quatro toques */
+export const BolaToque = ({ d, tipo = '' }: { d: number; tipo?: string }) => <Dezena d={d} className={`pn-bola ${tipo}`} />;
 export const Bolas = ({ ds, tipo }: { ds: readonly number[]; tipo?: string }) => <span className="pn-bolas">{ds.map((d) => <Bola key={d} d={d} tipo={tipo} />)}</span>;
 export const Recorde = () => <span className="pn-recorde">RECORDE</span>;
 

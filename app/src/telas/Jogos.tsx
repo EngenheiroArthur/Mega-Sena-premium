@@ -1,7 +1,8 @@
-import { useEffect, useState, type ReactNode } from 'react';
-import { escolha as escolhaGuardada, guardar } from '../escolha';
+import { useState, type ReactNode } from 'react';
+import { escolha as escolhaGuardada, guardar, MAX_FIXAS, marcarVarias, noJogo, useCartao, useMeta, type Estado, type Meta } from '../escolha';
+import { BotaoLimpar, Dezena, LegendaToques } from '../toques';
 import { api, temLogin, type RespostaJogos, type Matriz } from '../api';
-import { Aviso, Mini, p2, TODAS, N, K, faixaPremio, useFixarToque } from '../comum';
+import { Aviso, Mini, p2, TODAS, N, K, faixaPremio } from '../comum';
 import { sortear } from '../volante';
 import { Impressao } from './Impressao';
 import { EnviarCaixa, noComputador } from './EnviarCaixa';
@@ -9,7 +10,6 @@ import { FiltroCoroa } from './FiltroCoroa';
 import { AnaliseEscolha } from './AnaliseEscolha';
 import { QuadroResumo } from './QuadroResumo';
 
-type Estado = 0 | 1 | 2; // não usada, fixa, variável
 const MATRIZES = [
   { id: 'sena', nome: 'Fechamento completo', desc: 'Garantia de sena (prêmio principal): todas as combinações. Sem corte, se as 6 sorteadas estiverem nas suas dezenas, um jogo faz a sena.', premium: false },
   { id: 'quina', nome: 'Fechamento reduzido: quina', desc: 'Garantia de quina: bem menos jogos. Sem corte, se as 6 sorteadas estiverem nas suas dezenas, um jogo faz pelo menos a quina (a sena não fica garantida). Até 46 variáveis.', premium: true },
@@ -43,9 +43,13 @@ function AvisoTrava({ irConta }: { irConta: () => void }) {
 
 export function Jogos({ premium, irConta }: { premium: boolean; irConta: () => void }) {
   const [travado, setTravado] = useState(false);
-  // a escolha fica guardada fora da tela: trocar de menu (ou marcar em Estatística e dados) não perde nada
-  const [cartao, setCartao] = useState<Estado[]>(() => escolhaGuardada().cartao);
-  const [modo, setModo] = useState<Estado>(2);
+  // a escolha é uma só no app inteiro e fica fora da tela: trocar de menu (ou marcar em outra tela) não perde nada
+  const cartao = useCartao(), meta = useMeta();
+  const setCartao = (n: Estado[] | ((c: Estado[]) => Estado[])) => guardar({ cartao: typeof n === 'function' ? n(escolhaGuardada().cartao) : n });
+  // painel numérico: quantas dezenas jogar e quantas fixas; com ele ligado, as bolinhas travam no limite
+  const setMeta = (n: Meta | null | ((m: Meta | null) => Meta | null)) => guardar({ meta: typeof n === 'function' ? n(escolhaGuardada().meta) : n });
+  // como os atalhos marcam (o toque segue sempre a mesma ordem)
+  const [modo, setModo] = useState<1 | 2 | 3>(2);
   const [tol, setTol] = useState(1);
   const [matriz, setMatriz] = useState<Matriz>('sena');
   const [usarFiltros, setUsarFiltros] = useState(true);
@@ -62,14 +66,13 @@ export function Jogos({ premium, irConta }: { premium: boolean; irConta: () => v
   const [escolha, setEscolha] = useState<{ fixas: number[]; variaveis: number[]; fora: number[]; coroa: number[]; tol: number; matriz: Matriz; filtros: boolean } | null>(null);
   const fixas = cartao.flatMap((e, i) => (e === 1 ? [i + 1] : []));
   const variaveis = cartao.flatMap((e, i) => (e === 2 ? [i + 1] : []));
-  const fora = cartao.flatMap((e, i) => (e === 0 ? [i + 1] : []));
+  // fora do jogo: as que não foram marcadas e as excluídas
+  const fora = cartao.flatMap((e, i) => (noJogo(e) ? [] : [i + 1]));
+  const excluidas = cartao.flatMap((e, i) => (e === 3 ? [i + 1] : []));
   const k = K - fixas.length;
   const completo = fixas.length < K ? comb(variaveis.length, k) : 0;
   const problema = fixas.length > K - 1 ? 'No máximo 5 fixas.'
     : fixas.length + variaveis.length < K ? `${K - fixas.length - variaveis.length === 1 ? 'Falta 1 dezena' : `Faltam ${K - fixas.length - variaveis.length} dezenas`}: escolha pelo menos 6 no total.` : '';
-  // painel numérico: quantas dezenas jogar e quantas fixas; com ele ligado, as bolinhas travam no limite
-  const [meta, setMeta] = useState<{ total: number; fixas: number } | null>(() => escolhaGuardada().meta);
-  useEffect(() => { guardar({ cartao, meta }); }, [cartao, meta]);
   const [manter, setManter] = useState(true);
   const [avisoPainel, setAvisoPainel] = useState('');
   const [infoPainel, setInfoPainel] = useState('');
@@ -93,26 +96,13 @@ export function Jogos({ premium, irConta }: { premium: boolean; irConta: () => v
   const [quandoSalvo, setQuandoSalvo] = useState<string | undefined>(undefined);
   const [comoEscolher, setComoEscolher] = useState<'acaso' | 'inteligente'>('inteligente');
   const [carregandoAtalho, setCarregandoAtalho] = useState('');
-  /** marca uma lista de dezenas no modo atual, respeitando a trava do painel numérico */
+  /** marca uma lista de dezenas no modo dos atalhos; as excluídas ficam como estão */
   const marcarLista = (ds: number[], nome: string) => {
-    setCartao((c) => {
-      const n = c.slice();
-      let tot = n.filter((e) => e !== 0).length, fx = n.filter((e) => e === 1).length, pulou = 0;
-      for (const d of ds) {
-        const e = n[d - 1];
-        if (e === modo) continue;
-        if (modo !== 0 && meta) {
-          if (e === 0 && tot >= meta.total) { pulou++; continue; }
-          if (modo === 1 && fx >= meta.fixas) { pulou++; continue; }
-        }
-        if (e === 0 && modo !== 0) tot++;
-        if (e !== 0 && modo === 0) tot--;
-        if (modo === 1) fx++; else if (e === 1) fx--;
-        n[d - 1] = modo;
-      }
-      setAvisoPainel(pulou ? `${pulou} ${pulou === 1 ? 'dezena' : 'dezenas'} (${nome}) ${pulou === 1 ? 'ficou' : 'ficaram'} de fora por causa do limite do painel.` : '');
-      return n;
-    });
+    const { semLugar, excluidas: jaFora } = marcarVarias(ds, modo), dz = (q: number) => `${q} ${q === 1 ? 'dezena' : 'dezenas'}`;
+    setAvisoPainel([
+      semLugar ? `${dz(semLugar)} (${nome}) não ${semLugar === 1 ? 'coube' : 'couberam'}: ${modo === 1 && !lotado ? `o limite é de ${meta?.fixas ?? MAX_FIXAS} fixas` : 'o cartão chegou ao limite'}.` : '',
+      jaFora ? `${dz(jaFora)} (${nome}) ${jaFora === 1 ? 'continua excluída' : 'continuam excluídas'}.` : '',
+    ].filter(Boolean).join(' '));
   };
   const atalhoEstatistica = async (tipo: 'atrasadas' | 'fortes' | 'fracas') => {
     setCarregandoAtalho(tipo);
@@ -123,26 +113,12 @@ export function Jogos({ premium, irConta }: { premium: boolean; irConta: () => v
     } catch (e) { setAvisoPainel((e as Error).message); }
     setCarregandoAtalho('');
   };
-  /** espelho: o que estava marcado sai, o que estava fora entra como variável */
-  const espelho = () => { setMeta(null); setCoroa([]); setAvisoPainel(''); setCartao((c) => c.map((e) => (e === 0 ? 2 : 0))); };
+  /** espelho: o que estava marcado sai, o que não estava entra como variável; excluída continua excluída */
+  const espelho = () => { setMeta(null); setCoroa([]); setAvisoPainel(''); setCartao((c) => c.map((e) => (e === 3 ? 3 : e === 0 ? 2 : 0))); };
   const valorBolso = Number(bolso.replace(',', '.')) || 0;
   const sugestoes = valorBolso > 0 ? sugestoesOrcamento(valorBolso) : [];
   const marcadas = fixas.length + variaveis.length;
   const lotado = !!meta && marcadas >= meta.total;
-  const fixar = useFixarToque();
-  const toque = (i: number) => {
-    const e = cartao[i], novo = e === modo ? 0 : modo;
-    if (meta && e === 0 && novo !== 0 && marcadas >= meta.total) { setAvisoPainel(`Você escolheu jogar com ${meta.total} dezenas. Desmarque uma para marcar outra.`); return; }
-    // fixa a mais não aumenta o custo (o jogo fica mais barato ou igual): o painel acompanha em vez de travar
-    if (meta && novo === 1 && e !== 1 && fixas.length >= meta.fixas) {
-      if (meta.fixas >= 5) { setAvisoPainel(`No máximo 5 fixas. Desmarque uma fixa para marcar outra.`); return; }
-      setMeta({ ...meta, fixas: fixas.length + 1 }); setAvisoPainel(''); setInfoPainel(`O painel foi ajustado para ${fixas.length + 1} ${fixas.length + 1 === 1 ? 'fixa' : 'fixas'}.`);
-      setCartao((c) => c.map((x, j) => (j === i ? novo : x)));
-      return;
-    }
-    setAvisoPainel(''); setInfoPainel('');
-    setCartao((c) => c.map((x, j) => (j === i ? novo : x)));
-  };
   const ajustar = (campo: 'total' | 'fixas' | 'fora', delta: number) => {
     setAvisoPainel(''); setInfoPainel('');
     setMeta((m) => {
@@ -159,19 +135,20 @@ export function Jogos({ premium, irConta }: { premium: boolean; irConta: () => v
     let fx = manter ? fixas.slice() : [], vr = manter ? variaveis.slice() : [];
     if (fx.length > 5) { setInfoPainel(''); setAvisoPainel(`No máximo 5 fixas. Desmarque alguma fixa.`); return; }
     // pensado para quem não conhece o painel: se já marcou mais do que o limite, o painel se ajusta em vez de travar
-    const m = { total: Math.max(base.total, fx.length + vr.length), fixas: Math.max(base.fixas, fx.length) };
-    const ajustes = [m.fixas > base.fixas ? `${m.fixas} ${m.fixas === 1 ? 'fixa' : 'fixas'}` : '', m.total > base.total ? `${m.total} dezenas` : ''].filter(Boolean);
+    const podem = N - excluidas.length; // excluída não entra no sorteio
+    const m = { total: Math.min(podem, Math.max(base.total, fx.length + vr.length)), fixas: Math.max(base.fixas, fx.length) };
+    const ajustes = [m.fixas > base.fixas ? `${m.fixas} ${m.fixas === 1 ? 'fixa' : 'fixas'}` : '', m.total !== base.total ? `${m.total} dezenas` : ''].filter(Boolean);
     setMeta(m);
     const embaralhar = <T,>(a: T[]) => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
-    const livres = embaralhar(TODAS.filter((d) => !fx.includes(d) && !vr.includes(d)));
+    const livres = embaralhar(TODAS.filter((d) => !fx.includes(d) && !vr.includes(d) && !excluidas.includes(d)));
     vr = [...vr, ...livres.slice(0, m.total - fx.length - vr.length)];
     // completa as fixas promovendo variáveis sorteadas (as que você marcou como variáveis só viram fixas se faltar)
     const novas = embaralhar(vr.filter((d) => !variaveis.includes(d) || !manter));
     const antigas = embaralhar(vr.filter((d) => manter && variaveis.includes(d)));
     for (const d of [...novas, ...antigas]) { if (fx.length >= m.fixas) break; fx.push(d); vr = vr.filter((x) => x !== d); }
     setCoroa([]); setAvisoPainel('');
-    setInfoPainel(ajustes.length ? `O painel foi ajustado para ${ajustes.join(' e ')}, para manter as que você já marcou.` : '');
-    setCartao(Array.from({ length: N }, (_, i) => (fx.includes(i + 1) ? 1 : vr.includes(i + 1) ? 2 : 0)));
+    setInfoPainel(ajustes.length ? `O painel foi ajustado para ${ajustes.join(' e ')}, ${m.total < base.total ? 'porque as excluídas não entram no sorteio' : 'para manter as que você já marcou'}.` : '');
+    setCartao(Array.from({ length: N }, (_, i) => (fx.includes(i + 1) ? 1 : vr.includes(i + 1) ? 2 : excluidas.includes(i + 1) ? 3 : 0)));
     // no celular o volante fica acima do painel: rola até ele para a pessoa ver o jogo completo
     setTimeout(() => document.querySelector('.balls.b60')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 50);
   };
@@ -229,13 +206,13 @@ export function Jogos({ premium, irConta }: { premium: boolean; irConta: () => v
     const faltaF = alvoF !== null ? alvoF - fixas.length : 0;
     const dz = (n: number) => `${n} ${n === 1 ? 'dezena' : 'dezenas'}`;
     const fx = (n: number) => `${n} ${n === 1 ? 'fixa' : 'fixas'}`;
-    const passos: { txt: ReactNode; acao?: ReactNode }[] = [];
-    if (fixas.length > K - 1) passos.push({ txt: <>Desmarque <b>{fx(fixas.length - (K - 1))}</b>: o máximo é {K - 1} fixas.</> });
-    if (faltaF > 0) passos.push({ txt: <>Marque mais <b>{fx(faltaF)}</b> (o painel pede {fx(alvoF!)}){faltaT <= 0 ? ': com Fixa, toque numa variável para transformá-la' : ''}.</>, acao: modo !== 1 ? <button className="btn alt mini-btn" onClick={() => setModo(1)}>Marcar como Fixa</button> : <small>O toque já está em <b>Fixa</b>: toque nas dezenas.</small> });
-    if (faltaF < 0) passos.push({ txt: <>Você tem <b>{fx(-faltaF)} a mais</b> que o painel ({fx(alvoF!)}). Toque numa fixa para tirar, ou aumente as fixas no painel.</> });
+    const passos: ReactNode[] = [];
+    if (fixas.length > K - 1) passos.push(<>Desmarque <b>{fx(fixas.length - (K - 1))}</b>: o máximo é {K - 1} fixas.</>);
+    if (faltaF > 0) passos.push(<>Marque mais <b>{fx(faltaF)}</b> (o painel pede {fx(alvoF!)}): toque de novo numa variável{faltaT > 0 ? ', ou duas vezes numa dezena normal' : ''}.</>);
+    if (faltaF < 0) passos.push(<>Você tem <b>{fx(-faltaF)} a mais</b> que o painel ({fx(alvoF!)}). Toque numa fixa para tirar (ela vira excluída; mais um toque e volta ao normal), ou aumente as fixas no painel.</>);
     const faltaVar = faltaT - Math.max(0, faltaF);
-    if (faltaT > 0 && faltaVar > 0) passos.push({ txt: <>{alvoT !== null ? 'Marque' : 'Marque pelo menos'} mais <b>{dz(faltaVar)}</b>{faltaF > 0 ? ' como variáveis' : ''}{alvoT !== null ? ` para chegar às ${alvoT} do painel` : ` para chegar ao mínimo de ${K} (o jogo da Mega-Sena tem ${K} dezenas)`}.</>, acao: faltaF <= 0 && modo === 0 ? <button className="btn alt mini-btn" onClick={() => setModo(2)}>Marcar como Variável</button> : undefined });
-    if (faltaT < 0) passos.push({ txt: <>Sobram <b>{dz(-faltaT)}</b>: o painel está em {alvoT}. Desmarque {-faltaT === 1 ? 'uma' : -faltaT} ou aumente as dezenas no painel.</> });
+    if (faltaT > 0 && faltaVar > 0) passos.push(<>{alvoT !== null ? 'Marque' : 'Marque pelo menos'} mais <b>{dz(faltaVar)}</b>{faltaF > 0 ? ' como variáveis' : ''}{alvoT !== null ? ` para chegar às ${alvoT} do painel` : ` para chegar ao mínimo de ${K} (o jogo da Mega-Sena tem ${K} dezenas)`}.</>);
+    if (faltaT < 0) passos.push(<>Sobram <b>{dz(-faltaT)}</b>: o painel está em {alvoT}. Desmarque {-faltaT === 1 ? 'uma' : -faltaT} ou aumente as dezenas no painel.</>);
     const pronto = !passos.length && !problema;
     const estado = pronto ? 'ok' : faltaT < 0 || faltaF < 0 || fixas.length > K - 1 ? 'sobra' : 'falta';
     const total = alvoT ?? Math.max(K, marcadas);
@@ -253,7 +230,7 @@ export function Jogos({ premium, irConta }: { premium: boolean; irConta: () => v
           <p>Jogo de <b>{marcadas} dezenas</b> com <b>{fx(fixas.length)}</b>: {fmt(completo)} {completo === 1 ? 'jogo' : 'jogos'} no fechamento completo ({reais(custo(completo))}).</p>
           <button className="btn mini-btn" onClick={() => document.getElementById('passo-fechamento')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>Próximo passo: escolher o fechamento ↓</button>
         </> : <>
-          <ol>{passos.map((p, i) => <li key={i}>{p.txt}{p.acao && <div>{p.acao}</div>}</li>)}</ol>
+          <ol>{passos.map((p, i) => <li key={i}>{p}</li>)}</ol>
           {estado === 'falta' && faltaT > 0 && <button className="btn alt mini-btn" onClick={sortearDezenas}>🎲 Completar sorteando as que faltam</button>}
         </>}
         {!meta && <small className="painel-num-info">Dica: no Painel numérico você escolhe quantas dezenas e fixas quer; aqui mostra o que falta.</small>}
@@ -272,31 +249,20 @@ export function Jogos({ premium, irConta }: { premium: boolean; irConta: () => v
       <p className="sub">Escolha as dezenas e o fechamento. O app fecha a matriz 100% e só depois, se você quiser, corta com os filtros exclusivos.</p>
       <div className="card">
         <h2 className="passo">1. Dezenas</h2>
-        {fixas.length + variaveis.length < K && (
-          <ol className="como-marcar" aria-label="Como marcar">
-            <li>Toque em <b>Fixa</b> e marque as dezenas que vão em <b>todos</b> os jogos (no máximo {K - 1}).</li>
-            <li>Toque em <b>Variável</b> e marque as outras dezenas que quer jogar.</li>
-            <li>As que ficarem sem marcar estão <b>excluídas</b>. Escolha pelo menos {K} no total (uma aposta simples tem {K} dezenas).</li>
-            <li className="dica">Prefere ajuda? Use o <b>Painel numérico</b> e toque em <b>Sortear as dezenas</b>, ou os <b>Atalhos</b>.</li>
-          </ol>
-        )}
-        <div className="row" style={{ marginBottom: 12 }}>
-          <div className="seg" role="group" aria-label="O toque marca">
-            <button aria-pressed={modo === 1} onClick={() => setModo(1)}>Fixa</button>
-            <button aria-pressed={modo === 2} onClick={() => setModo(2)}>Variável</button>
-            <button aria-pressed={modo === 0} onClick={() => setModo(0)}>Tirar</button>
-          </div>
-          <button className="btn alt" onClick={() => setCartao(Array(N).fill(2))}>Todas como variáveis</button>
-          <button className="btn alt" onClick={() => { setCartao(Array(N).fill(0)); setCoroa([]); }}>Limpar</button>
+        <LegendaToques />
+        {marcadas < K && <p className="aviso" style={{ marginTop: 0 }}>A <b>variável</b> entra nas combinações, a <b>fixa</b> vai em todos os jogos (no máximo {MAX_FIXAS}) e a <b>excluída</b> fica fora dos sorteios e atalhos. Marque pelo menos {K} no total. Prefere ajuda? Use o <b>Painel numérico</b> e toque em <b>Sortear as dezenas</b>, ou os <b>Atalhos</b>.</p>}
+        <div className="row marcar-tudo">
+          <button className="btn alt" onClick={() => setCartao((c) => c.map((e) => (e === 3 ? 3 : 2)))}>Todas como variáveis</button>
+          <BotaoLimpar />
         </div>
         <div className="dezenas-area">
         <div className="cartao-col">
-        <div className="balls b60">{cartao.map((e, i) => <button key={i} className={`ball ${e === 1 ? 'fixa' : e === 2 ? 'var' : 'fora'}${e === 0 && lotado ? ' travada' : ''}`} aria-pressed={e !== 0} aria-disabled={e === 0 && lotado} aria-label={`${p2(i + 1)}: ${e === 1 ? 'fixa' : e === 2 ? 'variável' : 'fora'}`} onClick={(ev) => { fixar(ev.currentTarget); toque(i); }}>{p2(i + 1)}</button>)}</div>
+        <div className="balls b60">{TODAS.map((d) => <Dezena key={d} d={d} como="button" livre className={`ball normal${lotado && cartao[d - 1] === 0 ? ' travada' : ''}`} />)}</div>
         {mostrador()}
         </div>
         <div className="painel-num" aria-label="Painel numérico">
           <b className="painel-num-tit">Painel numérico</b>
-          {([['total', 'Dezenas no jogo', meta?.total ?? Math.max(K, marcadas), K, N], ['fixas', 'Fixas', meta?.fixas ?? Math.min(K - 1, fixas.length), 0, K - 1], ['fora', 'Excluídas', N - (meta?.total ?? Math.max(K, marcadas)), 0, N - K]] as const).map(([campo, rotulo, v, min, max]) => (
+          {([['total', 'Dezenas no jogo', meta?.total ?? Math.max(K, marcadas), K, N], ['fixas', 'Fixas', meta?.fixas ?? Math.min(K - 1, fixas.length), 0, K - 1], ['fora', 'Ficam de fora', N - (meta?.total ?? Math.max(K, marcadas)), 0, N - K]] as const).map(([campo, rotulo, v, min, max]) => (
             <div className="passo-num" key={campo}>
               <span>{rotulo}</span>
               <button aria-label={`menos ${rotulo}`} disabled={v <= min} onClick={() => ajustar(campo, -1)}>−</button>
@@ -324,7 +290,9 @@ export function Jogos({ premium, irConta }: { premium: boolean; irConta: () => v
         </div>
         <div className="atalhos">
           <b className="painel-num-tit">Atalhos de marcação</b>
-          <small className="painel-num-info">Os atalhos marcam como <b>{modo === 1 ? 'fixa' : modo === 2 ? 'variável' : 'tirada'}</b> (o modo escolhido acima).</small>
+          <div className="row"><span className="painel-num-info">Marcar como</span>
+            <div className="seg" role="group" aria-label="Os atalhos marcam como">{([[2, 'Variável'], [1, 'Fixa'], [3, 'Excluída']] as const).map(([m, nome]) => <button key={m} aria-pressed={modo === m} onClick={() => setModo(m)}>{nome}</button>)}</div>
+          </div>
           <div className="row">
             <div className="passo-num mini-passo"><button aria-label="menos" disabled={qtdAtalho <= 1} onClick={() => setQtdAtalho((q) => q - 1)}>−</button><output>{qtdAtalho}</output><button aria-label="mais" disabled={qtdAtalho >= 30} onClick={() => setQtdAtalho((q) => q + 1)}>+</button></div>
             {([['atrasadas', '⏳ Mais atrasadas'], ['fortes', '🔥 Mais quentes (50)'], ['fracas', '❄️ Mais frias (50)']] as const).map(([tipo, rotulo]) => (
@@ -334,7 +302,7 @@ export function Jogos({ premium, irConta }: { premium: boolean; irConta: () => v
           </div>
           <div className="finais" role="group" aria-label="Marcar pelo final"><span>Pelo final:</span>{Array.from({ length: 10 }, (_, f) => <button key={f} className="chip-final" onClick={() => marcarLista(TODAS.filter((d) => d % 10 === f), `final ${f}`)}>{f}</button>)}</div>
         </div>
-        <p className="resumo"><b>{fixas.length}</b> fixas + <b>{variaveis.length}</b> variáveis = <b>{fixas.length + variaveis.length}</b> dezenas</p>
+        <p className="resumo"><b>{fixas.length}</b> fixas + <b>{variaveis.length}</b> variáveis = <b>{marcadas}</b> dezenas{excluidas.length > 0 && <> · <b>{excluidas.length}</b> {excluidas.length === 1 ? 'excluída' : 'excluídas'}</>}</p>
         {!problema && completo > 0 && <p className="custo-vivo">Fechamento completo: <b>{fmt(completo)} {completo === 1 ? 'jogo' : 'jogos'}</b> = <b>{reais(custo(completo))}</b>{completo > 1 && <small> (o fechamento reduzido e o corte com as Pedras deixam bem mais barato)</small>}</p>}
         {problema ? <p className="erro">{problema}</p> : <p className="aviso">{fixas.length + variaveis.length === K ? 'Uma aposta simples com estas 6 dezenas.' : `Cada jogo leva as ${fixas.length} fixas e mais ${k} das ${variaveis.length} variáveis.`}</p>}
         {coroa.length > 0 && <p className="aviso">Filtro Coroa tirou {coroa.map(p2).join(' ')}. <button className="link" onClick={() => { setCartao((c) => c.map((e, i) => (coroa.includes(i + 1) && e === 0 ? 2 : e))); setCoroa([]); }}>Desfazer</button></p>}

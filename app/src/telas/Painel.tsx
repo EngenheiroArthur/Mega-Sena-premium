@@ -7,7 +7,7 @@ import { Bilhete, Quadrinhos } from './painel/Bilhete';
 import { CicloAusentes, CicloDezenas, CicloInverso } from './painel/Ciclos';
 import { CombinacaoFaixa, CombinacaoTela } from './painel/Combinacao';
 import { useComputador, useDadosPainel, type Contas } from './painel/dados';
-import { AteOnde, Bola } from './painel/pecas';
+import { AteOnde, BolaToque } from './painel/pecas';
 import { Premio } from './painel/Premio';
 import { Combo, Quadro, RitmoCelular } from './painel/Quadro';
 import { RaioX } from './painel/RaioX';
@@ -44,7 +44,7 @@ function Celular({ g, c, erro, proximo }: Parte) {
           <section className="pn-quadro"><div className="pn-tit"><h2>Quentes, frias e em sequência</h2><AteOnde concurso={g.concurso} proximo={proximo} /></div><RitmoCelular c={c} /></section>
           <section className="pn-quadro">
             <div className="pn-tit"><h2>Mais atrasadas</h2><AteOnde concurso={g.concurso} proximo={proximo} /></div>
-            <div className="pn-grupo"><h3>Dezenas <small>concursos sem sair</small></h3><div className="pn-grandes">{g.dezenasAtrasadas.map((a) => <span key={a.dezenas[0]} className={a.atraso >= a.recorde ? 'rec' : ''}><Bola d={a.dezenas[0]} /><b>{a.atraso}</b><small>{a.atraso >= a.recorde ? 'RECORDE' : `maior ${a.recorde}`}</small></span>)}</div></div>
+            <div className="pn-grupo"><h3>Dezenas <small>concursos sem sair</small></h3><div className="pn-grandes">{g.dezenasAtrasadas.map((a) => <span key={a.dezenas[0]} className={a.atraso >= a.recorde ? 'rec' : ''}><BolaToque d={a.dezenas[0]} /><b>{a.atraso}</b><small>{a.atraso >= a.recorde ? 'RECORDE' : `maior ${a.recorde}`}</small></span>)}</div></div>
             <div className="pn-grupo"><h3>Duplas</h3><div className="pn-dois">{g.duplasAtrasadas.slice(0, 4).map((a) => <Combo key={a.dezenas.join()} a={a} />)}</div></div>
             <div className="pn-grupo"><h3>Trios <small>os que já saíram 4 vezes ou mais</small></h3><div className="pn-dois">{g.triosAtrasados.slice(0, 4).map((a) => <Combo key={a.dezenas.join()} a={a} />)}</div></div>
           </section>

@@ -1,6 +1,7 @@
 // "Pergunte": o cliente escreve o que quer e o app responde com contas sobre o histórico oficial.
 import { useState } from 'react';
 import { api, type RespostaPergunta } from '../api';
+import { MiniToque } from '../toques';
 
 const EXEMPLOS = [
   'quero 6 dezenas fortes',
@@ -44,7 +45,7 @@ export function Pergunte() {
           {c.resposta && <>
             <p><b>Entendi:</b> {c.resposta.entendi}.</p>
             {c.resposta.itens.length > 0 && <ol className="itens">{c.resposta.itens.map((it, j) => (
-              <li key={j}><span className="mini">{it.dezenas.map((d) => <i key={d} className="on">{p2(d)}</i>)}</span> <small>{it.texto}</small></li>
+              <li key={j}><MiniToque nums={it.dezenas} on /> <small>{it.texto}</small></li>
             ))}</ol>}
             {c.resposta.avisos.map((a) => <p className="aviso" key={a}>{a}</p>)}
             {c.resposta.dezenas.length > 0 && <div className="row">

@@ -184,8 +184,8 @@ main.painel{--brilho:0 0 1.4rem rgba(61,240,143,.4),inset 0 0 1.8rem rgba(61,240
 .pn-ritmo-meia{--pe:2.6rem;position:relative;display:grid;grid-template-columns:repeat(30,minmax(0,1fr));gap:.4rem;min-height:17rem}
 .pn-ritmo-meia>div{display:flex;flex-direction:column;text-align:center;min-width:0}
 .pn-ritmo .col{flex:1;display:flex;flex-direction:column;justify-content:flex-end}.pn-ritmo .col b{font-size:1.6rem;line-height:2.2rem}.pn-ritmo .col i{border-radius:.4rem .4rem 0 0;background:linear-gradient(#5ff0a5,#128a4c)}
-.pn-ritmo em{font-style:normal;height:var(--pe);display:grid;place-items:center;font-weight:800;font-size:1.5rem;border-radius:.4rem;background:#0c4a2b}
-.pn-ritmo .quente i,.pn-ritmo .quente em{background:linear-gradient(#ff9a4d,#e0560f)}.pn-ritmo .fria em{background:linear-gradient(#3b7fd0,#1c4f94)}
+.pn-ritmo .pe{flex:none;font-style:normal;height:var(--pe);display:grid;place-items:center;font-weight:800;font-size:1.5rem;border-radius:.4rem;background:#0c4a2b}
+.pn-ritmo .quente .col i,.pn-ritmo .quente .pe{background:linear-gradient(#ff9a4d,#e0560f)}.pn-ritmo .fria .pe{background:linear-gradient(#3b7fd0,#1c4f94)}
 .pn-cartoes{flex:1;display:grid;grid-auto-columns:minmax(0,1fr);gap:1rem}
 .pn-cartoes.seis{--b:6.4rem;grid-template-columns:repeat(6,minmax(0,1fr))}.pn-cartoes.doze{--b:5.8rem;grid-template-columns:repeat(12,minmax(0,1fr))}
 .pn-cartoes>div{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.7rem;border:1px solid #1f6b43;border-radius:1.3rem;padding:1rem .8rem;background:rgba(0,0,0,.18);text-align:center}

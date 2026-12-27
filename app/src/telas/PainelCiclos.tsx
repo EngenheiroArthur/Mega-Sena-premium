@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import type { Consulta, Painel, Resultado } from '../api';
-import { Mini, p2, N } from '../comum';
+import { p2, N } from '../comum';
+import { Dezena, MiniToque } from '../toques';
 import { ACASO, fechouNoUltimo, recordes, retorno, TAMANHOS_RECORDE, type Retorno, type TipoCiclo } from '../../../server/src/studies/ciclos.ts';
 import { MOLDURA, PRIMOS } from '../../../server/src/studies/painel.ts';
 
@@ -31,7 +32,7 @@ function Destaque({ dezenas, concurso, r, texto }: { dezenas: number[]; concurso
   return (
     <div className="ciclo-destaque" role="note">
       <span className="ciclo-destaque-tag">FECHOU NO {concurso}</span>
-      <div className="ciclo-destaque-bolas">{dezenas.map((d) => <i key={d}>{p2(d)}</i>)}</div>
+      <div className="ciclo-destaque-bolas">{dezenas.map((d) => <Dezena key={d} d={d} className="fechou-roxa" />)}</div>
       <small>{texto}</small>
       {r && r.casos > 0 && (
         <small className="ciclo-retorno">
@@ -57,7 +58,7 @@ export function QuadroCiclos({ p, sel, x }: { p: Painel; sel: number[]; x: Extra
         ) : (
           <>
             <b className="ciclo-q-tit">{c.faltam.length === 1 ? 'Falta' : 'Faltam'} {c.faltam.length}</b>
-            <Mini nums={c.faltam} on={c.faltam} fx={c.faltam.filter((d) => sel.includes(d))} />
+            <MiniToque nums={c.faltam} on />
             <small className="aviso">{plural(c.concursos, 'concurso', 'concursos')} no ciclo</small>
           </>
         )}
@@ -67,7 +68,7 @@ export function QuadroCiclos({ p, sel, x }: { p: Painel; sel: number[]; x: Extra
         <small className="aviso">Ciclo inverso</small>
         {fechouI && <Destaque dezenas={fI} concurso={p.concurso} r={x?.retorno.inverso} texto="Contando do penúltimo concurso para trás, era o que faltava para completar as 60, e saiu no último." />}
         <b className="ciclo-q-tit">{inv.faltam.length === 1 ? 'Falta' : 'Faltam'} {inv.faltam.length}</b>
-        <Mini nums={inv.faltam} on={inv.faltam} fx={inv.faltam.filter((d) => sel.includes(d))} />
+        <MiniToque nums={inv.faltam} on />
         <small className="aviso">Se {inv.faltam.length === 1 ? 'esta dezena sair' : 'estas dezenas saírem'}, fecha um ciclo iniciado no concurso {inv.inicio}, hoje com {plural(inv.concursos, 'concurso', 'concursos')}.</small>
       </div>
 
@@ -79,7 +80,7 @@ export function QuadroCiclos({ p, sel, x }: { p: Painel; sel: number[]; x: Extra
         ) : (
           <>
             <b className="ciclo-q-tit">{a.faltam.length === 1 ? 'Falta' : 'Faltam'} {a.faltam.length}</b>
-            <Mini nums={a.faltam} on={a.faltam} fx={a.faltam.filter((d) => sel.includes(d))} />
+            <MiniToque nums={a.faltam} on />
             <small className="aviso">{plural(a.concursos, 'concurso', 'concursos')} no ciclo · {a.faltam.length === 1 ? 'ainda não ficou' : 'ainda não ficaram'} de fora de nenhum sorteio</small>
           </>
         )}
@@ -122,7 +123,7 @@ const LINHAS_CASCATA = [10, 15, 20] as const;
 
 /** Cascata (equalizador da repetição · queda): cada linha é um sorteio, cada coluna uma dezena.
  *  As 60 dezenas num quadro só: no computador o quadro usa a largura da tela; no celular rola para o lado. */
-export function Cascata({ x, sel, tocar }: { x: Extras | null; sel: number[]; tocar: (d: number, el: HTMLElement) => void }) {
+export function Cascata({ x, sel }: { x: Extras | null; sel: number[] }) {
   const [linhas, setLinhas] = useState<number>(10);
   const todos = x?.sorteios ?? [];
   const rows = todos.slice(-linhas);
@@ -150,7 +151,7 @@ export function Cascata({ x, sel, tocar }: { x: Extras | null; sel: number[]; to
         <h3 style={{ margin: 0 }}>Equalizador da repetição · queda</h3>
         <div className="seg seg-peq" aria-label="Quantos sorteios mostrar">{LINHAS_CASCATA.map((l) => <button key={l} aria-pressed={linhas === l} onClick={() => setLinhas(l)}>{l}</button>)}</div>
       </div>
-      <p className="aviso" style={{ margin: '4px 0 10px' }}>Cada linha é um sorteio (o mais novo embaixo) e cada coluna uma dezena. Toque nas dezenas do eixo para selecionar ou desmarcar: elas ficam marcadas aqui e no quadro Mega-Sena.</p>
+      <p className="aviso" style={{ margin: '4px 0 10px' }}>Cada linha é um sorteio (o mais novo embaixo) e cada coluna uma dezena. Toque nas dezenas do eixo para marcar: a escolha é a mesma em todas as telas.</p>
       {!n ? <p className="aviso">Carregando os sorteios…</p> : (
         <div className="cascata-rolar">
           <div className="cascata-grade" style={{ gridTemplateColumns: `40px repeat(${N}, minmax(16px, 1fr))` }}>
@@ -166,9 +167,9 @@ export function Cascata({ x, sel, tocar }: { x: Extras | null; sel: number[]; to
             <div className="cascata-linha eixo">
               <span className="cascata-conc">dezena</span>
               {TODAS.map((d) => (
-                <button key={d} className={`cc-eixo ${sel.includes(d) ? 'sel' : ''}`} aria-pressed={sel.includes(d)} onClick={(e) => tocar(d, e.currentTarget)} title={seq[d] ? `saindo há ${seq[d]} seguidas` : `${atraso[d]} sorteios sem sair`}>
+                <Dezena key={d} d={d} como="button" className="cc-eixo" title={seq[d] ? `saindo há ${seq[d]} seguidas` : `${atraso[d]} sorteios sem sair`}>
                   {p2(d)}{seq[d] > 0 ? <small>{seq[d]}×</small> : sel.includes(d) && <small>a{atraso[d]}</small>}
-                </button>
+                </Dezena>
               ))}
             </div>
           </div>
@@ -178,7 +179,10 @@ export function Cascata({ x, sel, tocar }: { x: Extras | null; sel: number[]; to
         <li><span className="cc atual">00</span> saiu no último sorteio</li>
         <li><span className="cc queda">00</span> repetindo há 2 ou mais sorteios seguidos (na Mega, cada dezena repete em cerca de 1 a cada 10 sorteios)</li>
         <li><span className="cc antiga">00</span> saiu antes e parou</li>
-        <li><span className="cc-eixo sel">00</span> suas dezenas selecionadas · embaixo do número: 2× = sai há 2 sorteios seguidos; a12 = está há 12 sorteios sem sair</li>
+        <li><span className="cc-eixo t-var">00</span> variável</li>
+        <li><span className="cc-eixo t-fixa">00</span> fixa</li>
+        <li><span className="cc-eixo t-exc">00</span> excluída</li>
+        <li>embaixo do número: 2× = sai há 2 sorteios seguidos; a12 = está há 12 sorteios sem sair</li>
       </ul>
     </div>
   );
@@ -191,7 +195,7 @@ export function CombinacoesRecorde({ x, sel, comp }: { x: Extras | null; sel: nu
   return (
     <div className="card recordes">
       <h3 style={{ margin: 0 }}>Combinações em recorde</h3>
-      <p className="aviso" style={{ margin: '4px 0 10px' }}>Combinações que hoje estão há mais concursos sem sair juntas do que o próprio recorde de atraso. Primeiro as que têm mais das suas dezenas selecionadas (em dourado). Só entram as que já saíram juntas pelo menos 3 vezes; por isso vão até quadras (na Mega, quinas e senas quase nunca saem juntas 3 vezes).</p>
+      <p className="aviso" style={{ margin: '4px 0 10px' }}>Combinações que hoje estão há mais concursos sem sair juntas do que o próprio recorde de atraso. Primeiro as que têm mais das suas dezenas marcadas. Só entram as que já saíram juntas pelo menos 3 vezes; por isso vão até quadras (na Mega, quinas e senas quase nunca saem juntas 3 vezes).</p>
       <div className="seg" aria-label="Tamanho da combinação">{TAMANHOS_RECORDE.map((t) => <button key={t} aria-pressed={k === t} onClick={() => setK(t)}>{nomes[t]}</button>)}</div>
       {!r && <p className="aviso">Calculando…</p>}
       {r && (
@@ -199,7 +203,7 @@ export function CombinacoesRecorde({ x, sel, comp }: { x: Extras | null; sel: nu
           {r.itens.length === 0 && <p className="aviso">Nenhuma combinação de {k} dezenas está acima do próprio recorde agora.</p>}
           {r.itens.map((it) => (
             <div key={it.dezenas.join('-')} className="recorde-item">
-              <div className="recorde-bolas">{it.dezenas.map((d) => <i key={d} className={sel.includes(d) ? 'fx' : ''}>{p2(d)}</i>)}</div>
+              <div className="recorde-bolas">{it.dezenas.map((d) => <Dezena key={d} d={d} />)}</div>
               <div className="recorde-info">
                 <span><b>{it.atraso.toLocaleString('pt-BR')}</b> sem sair juntas · recorde anterior {it.recorde.toLocaleString('pt-BR')} · saíram {it.vezes.toLocaleString('pt-BR')}×</span>
                 <span className="tag rec">NOVO RECORDE</span>

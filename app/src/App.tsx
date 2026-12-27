@@ -1,6 +1,8 @@
 import { AssinaturaRodape, CanaisCurtos } from './marca';
 import { useEffect, useState, useSyncExternalStore } from 'react';
-import { escolha, ouvir } from './escolha';
+import { escolha, marcadas, ouvir } from './escolha';
+import { useFixarToque } from './comum';
+import { Placar, Recado } from './toques';
 import { api } from './api';
 import { Painel } from './telas/Painel';
 import { Pergunte } from './telas/Pergunte';
@@ -71,9 +73,10 @@ export function App() {
   }, []);
   // trocar de menu já descarta o que estava na tela: se há versão nova, aproveita e carrega ela
   const irPara = (a: Aba) => { if (nova) { location.hash = a; location.reload(); } else setAba(a); };
+  useFixarToque();
   const [consulta, setConsulta] = useState(false);
   const [mais, setMais] = useState(false);
-  const marcadasN = useSyncExternalStore(ouvir, () => escolha().cartao.filter(Boolean).length);
+  const marcadasN = useSyncExternalStore(ouvir, () => marcadas(escolha().cartao).length);
   const ir = (a: Aba) => { setMais(false); setConsulta(false); irPara(a); };
   const abrirConsulta = () => { if (aba === 'painel') setConsulta((c) => !c); else { setConsulta(true); setAba('painel'); } };
   const item = (a: Aba, nome = NOMES[a]) => (
@@ -87,6 +90,7 @@ export function App() {
       <header className="top">
         <img src="icone-192.png?v=2" alt="" /><b>Mega-Vision</b>{premium && <span className="badge">PREMIUM</span>}
         <span>Estudos para Mega-Sena</span>
+        <Placar abrir={() => ir('jogos')} />
       </header>
       {/* celular: barra de baixo */}
       <nav className="nav" aria-label="Seções">
@@ -98,6 +102,7 @@ export function App() {
       <aside className="lateral">
         <div className="lateral-marca"><img src="icone-192.png?v=2" alt="" /><span><b>Mega-Vision</b><small>by Lotérica Nova Tanabi</small></span></div>
         {premium && <span className="lateral-selo">PREMIUM</span>}
+        <Placar abrir={() => ir('jogos')} />
         <nav aria-label="Menu">{LATERAL.map((a) => item(a))}</nav>
         <button className="lateral-consulta" aria-expanded={consulta && aba === 'painel'} onClick={abrirConsulta}><b>Minha combinação ainda está atrasada?</b><span>{consulta && aba === 'painel' ? 'Fechar a consulta' : 'Consulte aqui'}</span></button>
         <div className="lateral-pe">
@@ -119,6 +124,7 @@ export function App() {
         {aba === 'conta' && <Conta premium={premium} />}
         <AssinaturaRodape />
       </main>
+      <Recado />
       <TermoAceite />
     </>
   );
