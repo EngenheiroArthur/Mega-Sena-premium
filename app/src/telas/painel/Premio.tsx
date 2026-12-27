@@ -41,7 +41,7 @@ export function Premio({ g, pc }: { g: Geral; pc?: boolean }) {
     ))}</div>
   );
   const fonte = g.aguardando
-    ? <p className="pn-espera" role="status">Aguardando a CAIXA: resultado do concurso {g.aguardando.concurso} ({g.aguardando.data})</p>
+    ? <p className="pn-espera" role="status">Aguardando a CAIXA: concurso {g.aguardando.concurso} ({g.aguardando.data})</p>
     : <p className="pn-fonte">{pc ? 'Fonte: CAIXA, atualizado após cada sorteio. Confira no site oficial.' : 'Fonte: CAIXA. Confira no site oficial.'}</p>;
   return pc ? (
     <section className="pn-quadro pn-premio">

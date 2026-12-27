@@ -39,7 +39,7 @@ html{font-size:10px;--neon:#3df08f;--lat:23.6rem}
   .lateral-consulta{display:grid;gap:.4rem;text-align:left;padding:1.4rem 1.5rem;border-radius:1.4rem;border:2px solid #b9ffd8;background:linear-gradient(150deg,#17a35c,#0a5c34);color:#fff;box-shadow:0 0 1.8rem rgba(61,240,143,.5)}
   .lateral-consulta b{font-size:1.75rem;line-height:1.25}.lateral-consulta span{font-size:1.6rem;font-weight:700;color:#ffe27a}
   .lateral-pe{margin-top:auto;display:grid;gap:.9rem;justify-items:center;text-align:center;color:var(--mut)}
-  .lateral-pe i{font-size:1.35rem;color:var(--ink)}.lateral-pe>small{font-size:1.2rem;line-height:1.4}
+  .lateral-pe i{font-size:1.35rem;color:var(--ink)}.lateral-pe>small{font-size:1.3rem;line-height:1.4}
   .lateral-logo{background:#050923;border-radius:1rem;padding:.9rem 1.2rem;display:flex;justify-content:center}.lateral-logo img{width:14rem;height:auto}
   .lv-curtos{display:flex;gap:.8rem}
   .lv-curtos a{display:grid;place-items:center;width:4.2rem;height:4.2rem;border-radius:1rem;border:1px solid var(--line);background:var(--card);color:var(--ink)}

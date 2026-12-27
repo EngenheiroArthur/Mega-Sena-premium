@@ -45,4 +45,6 @@ test('a regulagem anda sem sair do possível', () => {
   assert.deepEqual(andar([2, 4], 'pares', 1), [3, 5]);
   assert.deepEqual(andar([2, 4], 'pares', 99), [4, 6]);
   assert.deepEqual(andar([0, 1], 'repetidas', -5), [0, 1]);
+  assert.deepEqual(andar([155, 211], 'soma', 999), [232, 288]);
+  assert.deepEqual(andar([155, 211], 'soma', -999), [78, 134]);
 });

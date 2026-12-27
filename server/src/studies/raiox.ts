@@ -58,6 +58,8 @@ export function leituras(hist: Hist): Record<Medida, Leitura> {
   }
   return r;
 }
+/** Quantas dezenas voltaram a sair depois de 20 ou mais concursos sem sair: 0 ou 1 em 85% dos sorteios até o 3099. */
+export const NORMAL_VOLTARAM: Faixa = [0, 1];
 export const dentro = (v: number, [a, b]: Faixa) => v >= a && v <= b;
 
 // ---------- quantos jogos ficam ----------
@@ -117,10 +119,11 @@ export function sorteiosQuePassam(l: Record<Medida, Leitura>, r: Regulagem, quan
   return v;
 }
 
-/** Anda a regulagem `passos` a partir da faixa normal, sem sair do que é possível. */
+/** começo e fim de cada relógio: fora daí quase não há sorteio (soma) ou nunca houve (5 repetidas) */
+export const MOSTRADOR: Record<Regulavel, Faixa> = { pares: [0, 6], soma: [78, 288], repetidas: [0, 4], primos: [0, 6], moldura: [0, 6] };
+/** Anda a regulagem `passos` a partir da faixa normal, sem sair do mostrador do relógio. */
 export function andar(normal: Faixa, m: Regulavel, passos: number): Faixa {
-  // repetidas: 5 ou 6 iguais ao concurso anterior praticamente não existem, o relógio vai até 4
-  const min = LIMITES[m][0], max = m === 'repetidas' ? 4 : LIMITES[m][1], p = Math.max(min - normal[0], Math.min(max - normal[1], passos));
+  const [min, max] = MOSTRADOR[m], p = Math.max(min - normal[0], Math.min(max - normal[1], passos));
   return [normal[0] + p, normal[1] + p];
 }
 
@@ -193,3 +196,10 @@ export const emSequencia = (r: Ritmo[]) => r.filter((x) => x.seguidas >= SEGUIDA
 export const janelasDe = (k: number, total: number): number[] =>
   (k === 1 ? [10, 20, 30, 50, 100, 200] : k === 2 ? [50, 100, 200, 300, 500, 1000] : [100, 500, 1000, 1500, 2000]).filter((j) => j < total).concat(k > 2 ? [total] : []);
 export const vezesNosUltimos = (hist: Hist, ds: readonly number[], j: number) => { let v = 0; for (let i = Math.max(0, hist.length - j); i < hist.length; i++) if (ds.every((d) => hist[i].includes(d))) v++; return v; };
+
+/** Em quantos concursos saíram juntas 0, 1, 2... das dezenas escolhidas, e o último concurso de cada caso. */
+export function juntasNoMesmo(hist: Hist, ds: readonly number[]): { quantas: number; vezes: number; ultimo: number }[] {
+  const r = Array.from({ length: ds.length + 1 }, (_, quantas) => ({ quantas, vezes: 0, ultimo: 0 }));
+  hist.forEach((s, i) => { const x = r[ds.filter((d) => s.includes(d)).length]; x.vezes++; x.ultimo = i + 1; });
+  return r;
+}

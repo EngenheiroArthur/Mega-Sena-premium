@@ -1,15 +1,14 @@
 // Relógio do Raio-X: meia-lua de gomos. Verde = faixa mais comum; dourado = o que saiu (ou a média do período);
 // branco = a regulagem do próximo jogo. O que saiu nunca muda; os botões só andam a regulagem.
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
-import { andar, type Faixa, type Regulavel } from '../../../../server/src/studies/raiox.ts';
+import { andar, MOSTRADOR, type Faixa, type Regulavel } from '../../../../server/src/studies/raiox.ts';
 
 const GOMOS = 21, R = 47, CX = 60, CY = 57;
 const ARCO = `M${CX - R} ${CY}A${R} ${R} 0 0 1 ${CX + R} ${CY}`;
-/** começo e fim do mostrador, em valores da medida (contagens: cada valor ocupa um pedaço igual) */
-const ESCALA: Record<Regulavel, Faixa> = { pares: [0, 6], soma: [78, 288], repetidas: [0, 4], primos: [0, 6], moldura: [0, 6] };
 const limitar = (x: number) => Math.max(0, Math.min(1, x));
+/** posição de 0 a 1 no mostrador (nas contagens, cada valor ocupa um pedaço igual) */
 function escala(m: Regulavel) {
-  const [a, b] = ESCALA[m];
+  const [a, b] = MOSTRADOR[m];
   return m === 'soma'
     ? { ponto: (v: number) => limitar((v - a) / (b - a)), faixa: ([x, y]: Faixa) => [limitar((x - a) / (b - a)), limitar((y - a) / (b - a))] }
     : { ponto: (v: number) => limitar((v - a + 0.5) / (b - a + 1)), faixa: ([x, y]: Faixa) => [limitar((x - a) / (b - a + 1)), limitar((y - a + 1) / (b - a + 1))] };
@@ -85,7 +84,7 @@ export function Relogio({ m, nome, valor, texto, normal, passos, mudar, foraDoPa
           <path className="s-saiu" d={`M${CX} 17l5 8.5h-10z`} transform={giro((gomo + 0.5) / GOMOS)} />
         </svg>
         <b className="pn-relogio-valor">{texto}</b>
-        <small className="pn-ponta a">{ESCALA[m][0]}</small><small className="pn-ponta b">{ESCALA[m][1]}{m === 'repetidas' && '+'}</small>
+        <small className="pn-ponta a">{MOSTRADOR[m][0]}</small><small className="pn-ponta b">{MOSTRADOR[m][1]}{m === 'repetidas' && '+'}</small>
         <em>{etiqueta}</em>
         <small className="pn-relogio-normal">normal: {m === 'repetidas' ? `${normal[0]} ou ${normal[1]}` : `${normal[0]} a ${normal[1]}`}</small>
       </button>

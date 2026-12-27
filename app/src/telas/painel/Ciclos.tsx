@@ -81,9 +81,9 @@ export function CicloAusentes({ c }: { c: Contas }) {
   const { ausentes: a } = c;
   return (
     <p className="pn-ausentes">
-      <b>Ciclo das ausentes nº {a.numero}:</b>{' '}
-      {a.fechouAgora ? <>fechou com {a.fechou.map((d) => <Bola key={d} d={d} />)}</> : <>{a.faltam.length === 1 ? 'falta' : 'faltam'} {a.faltam.map((d) => <Bola key={d} d={d} />)}</>}
-      <span> · média {n1(a.barras.media)} · maior {a.barras.maior}</span>
+      <b>Ciclo das ausentes {a.numero}:</b>{' '}
+      {a.fechouAgora ? <>fechou com {a.fechou.map((d) => <Bola key={d} d={d} />)}</> : <>{a.faltam.length === 1 ? 'falta' : 'faltam'} {a.faltam.map((d) => <Bola key={d} d={d} />)}</>}{' '}
+      <span>média {n1(a.barras.media)} · maior {a.barras.maior}</span>
     </p>
   );
 }

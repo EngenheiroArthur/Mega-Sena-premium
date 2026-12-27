@@ -1,6 +1,6 @@
 import type { Geral } from '../../api';
 import { K, p2, TODAS } from '../../comum';
-import { dentro, type Medida } from '../../../../server/src/studies/raiox.ts';
+import { dentro, NORMAL_VOLTARAM, type Medida } from '../../../../server/src/studies/raiox.ts';
 import type { Contas } from './dados';
 
 /** Bilhete de papel do último sorteio: desenho nosso, só leitura, na ordem do volante da Mega (6 linhas de 10). */
@@ -29,17 +29,15 @@ export function Quadrinhos({ g, c }: { g: Geral; c: Contas }) {
     ['pares', 'Pares / ímpares', (v) => `${v} / ${K - v}`], ['soma', 'Soma', String], ['repetidas', 'Repetidas', String],
     ['primos', 'Primos', String], ['moldura', 'Moldura / centro', (v) => `${v} / ${K - v}`],
   ];
+  const v = g.ultimo.voltaram, faixa = ([a, b]: readonly number[]) => (b - a === 1 ? `${a} ou ${b}` : `${a} a ${b}`);
+  const quadrinho = (id: string, nome: string, valor: string, ok: boolean, normal: string, classe = '') => (
+    <div key={id} className={ok ? '' : 'fora'}><span>{nome}</span><b className={classe}>{valor}</b><em>{ok ? 'NO PADRÃO' : 'FORA DO PADRÃO'}</em><span>normal: {normal}</span></div>
+  );
   return (
     <div className="pn-seis">
-      {itens.map(([m, nome, texto]) => {
-        const { valores, normal } = c.leituras[m], v = valores[valores.length - 1], ok = dentro(v, normal);
-        return (
-          <div key={m} className={ok ? '' : 'fora'}>
-            <span>{nome}</span><b>{texto(v)}</b><em>{ok ? 'NO PADRÃO' : 'FORA DO PADRÃO'}</em><span>normal: {m === 'repetidas' ? `${normal[0]} ou ${normal[1]}` : `${normal[0]} a ${normal[1]}`}</span>
-          </div>
-        );
-      })}
-      <div><span>Voltaram a sair</span><b className={g.ultimo.voltaram.length ? '' : 'pn-nenhuma'}>{g.ultimo.voltaram.length ? g.ultimo.voltaram.map(p2).join(' ') : 'nenhuma'}</b><span>após 20 ou mais sem sair</span></div>
+      {itens.map(([m, nome, texto]) => { const { valores, normal } = c.leituras[m], x = valores[valores.length - 1]; return quadrinho(m, nome, texto(x), dentro(x, normal), faixa(normal)); })}
+      {quadrinho('voltaram', 'Voltaram a sair', v.length ? v.map(p2).join(' ') : 'nenhuma', dentro(v.length, NORMAL_VOLTARAM), faixa(NORMAL_VOLTARAM), v.length === 1 || v.length === 2 ? '' : 'pn-nenhuma')}
+      <p>Voltaram a sair: dezenas do último sorteio que estavam há 20 ou mais concursos sem sair.</p>
     </div>
   );
 }

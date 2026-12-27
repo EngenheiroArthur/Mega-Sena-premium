@@ -138,7 +138,7 @@ export function RitmoCelular({ c }: { c: Contas }) {
     <>
       {grupo('Quentes', `${QUENTE.vezes} vezes ou mais nos últimos ${QUENTE.janela}`, q.map((x) => ({ dezena: x.dezena, t: `${x.vezes}×` })), 'quente', `Nenhuma dezena saiu ${QUENTE.vezes} vezes nos últimos ${QUENTE.janela}.`)}
       {grupo('Frias', `nenhuma vez nos últimos ${FRIA.janela}`, f.map((x) => ({ dezena: x.dezena, t: `${x.atraso}` })), 'fria', `Todas saíram pelo menos 1 vez nos últimos ${FRIA.janela}.`)}
-      {grupo('Em sequência', `${SEGUIDAS} concursos seguidos ou mais`, s.map((x) => ({ dezena: x.dezena, t: `${x.seguidas} seguidas` })), 'ouro', 'Nenhuma dezena repetiu do sorteio anterior.')}
+      {grupo('Em sequência', `${SEGUIDAS} concursos seguidos ou mais`, s.map((x) => ({ dezena: x.dezena, t: `${x.seguidas}×` })), 'ouro', 'Nenhuma dezena repetiu do sorteio anterior.')}
     </>
   );
 }

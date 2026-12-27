@@ -2,9 +2,9 @@
 // A consulta é feita no aparelho, no histórico completo. A lista acompanhada continua na mesma chave de sempre.
 import { useEffect, useMemo, useState } from 'react';
 import { K, p2, TODAS } from '../../comum';
-import { consultar, type Consulta } from '../../../../server/src/studies/painel.ts';
+import { atrasos, consultar, type Consulta } from '../../../../server/src/studies/painel.ts';
 import { recordes } from '../../../../server/src/studies/ciclos.ts';
-import { janelasDe, vezesNosUltimos } from '../../../../server/src/studies/raiox.ts';
+import { janelasDe, juntasNoMesmo, vezesNosUltimos } from '../../../../server/src/studies/raiox.ts';
 import type { Contas } from './dados';
 import { Abas, Bolas, fmt, n1, nomeTam, Recorde } from './pecas';
 
@@ -38,7 +38,7 @@ const BotaoAcompanhar = ({ e }: { e: Estado }) => <button type="button" classNam
 function Acompanhadas({ e }: { e: Estado }) {
   if (!e.acompanhadas.length) return <p className="pn-vazio">Nenhuma por enquanto. Marque as dezenas e toque em Acompanhar: elas ficam salvas neste aparelho e se atualizam a cada sorteio.</p>;
   return (
-    <ul className="pn-acomp">{e.acompanhadas.map((x) => (
+    <ul className={`pn-acomp ${e.acompanhadas.length > 6 ? 'duas' : ''}`}>{e.acompanhadas.map((x) => (
       <li key={chave(x.dezenas)}>
         <button type="button" onClick={() => e.setMarcadas(x.dezenas)}><b>{x.dezenas.map(p2).join(' ')}</b><span>{!x.vezes ? 'nunca saíram juntas' : x.atraso ? `${fmt(x.atraso)} sem sair · maior ${fmt(x.maiorAtraso)}` : 'saiu no último'}</span></button>
         {x.vezes > 0 && noRecorde(x) && <Recorde />}
@@ -69,7 +69,18 @@ function Relogio({ r }: { r: Consulta }) {
   );
 }
 
-const Nunca = ({ r }: { r: Consulta }) => <p className="pn-nunca"><b>Nunca saíram juntas</b>Em {fmt(r.concursos)} concursos, estas {r.dezenas.length} dezenas ainda não saíram no mesmo sorteio. Por isso não há atraso nem recorde para mostrar.</p>;
+/** Nunca saíram juntas: diz isso, sem ponteiro, e mostra o mais perto que já chegaram. */
+function Nunca({ r, c }: { r: Consulta; c: Contas }) {
+  const l = useMemo(() => juntasNoMesmo(c.hist, r.dezenas).slice(1), [c.hist, r.dezenas]);
+  const perto = l.filter((x) => x.vezes).at(-1);
+  return (
+    <div className="pn-nunca-tudo">
+      <p className="pn-nunca"><b>Nunca saíram juntas</b>Em {fmt(r.concursos)} concursos, estas {r.dezenas.length} dezenas ainda não saíram no mesmo sorteio. Por isso não há atraso nem recorde para mostrar.</p>
+      <h3>Quantas delas já saíram no mesmo sorteio</h3>
+      <div className="pn-perto">{l.map((x) => <div key={x.quantas} className={x === perto ? 'perto-max' : ''}><b>{x.quantas}</b><span>{x.vezes ? <><b>{fmt(x.vezes)}</b> {x.vezes === 1 ? 'vez' : 'vezes'}</> : 'nunca'}</span><small>{x.vezes ? `última no ${x.ultimo}` : '–'}</small></div>)}</div>
+    </div>
+  );
+}
 
 function Numeros({ r }: { r: Consulta }) {
   const falta = r.maiorAtraso - r.atraso;
@@ -78,7 +89,7 @@ function Numeros({ r }: { r: Consulta }) {
       <div><span>maior atraso</span><b>{fmt(r.maiorAtraso)}</b></div>
       <div><span>sai a cada</span><b>{temMedia(r) ? fmt(Math.round(r.intervaloMedio!)) : '–'}</b></div>
       <div><span>já saiu</span><b>{fmt(r.vezes)}×</b></div>
-      <div><span>para o recorde</span><b>{falta > 0 ? fmt(falta) : 'é o recorde'}</b></div>
+      <div><span>para o recorde</span>{falta > 0 ? <b>{fmt(falta)}</b> : <Recorde />}</div>
     </div>
   );
 }
@@ -90,7 +101,7 @@ function BarrasJanelas({ r, c }: { r: Consulta; c: Contas }) {
     <div className="pn-janelas">
       <div className="pn-janelas-cab"><h3>{r.dezenas.length === 1 ? 'Saiu nos últimos' : 'Saíram juntas nos últimos'}</h3><span><i className="pn-traco" /> normal</span></div>
       <div className="pn-janelas-area">{itens.map((x) => (
-        <div key={x.j}><div><b style={{ bottom: `${(Math.max(x.v, 0) / topo) * 100}%` }}>{x.v}×</b><i style={{ height: `${(x.v / topo) * 100}%` }} /><s style={{ bottom: `${(x.normal / topo) * 100}%` }} /></div><small>{x.j === r.concursos ? 'todos' : fmt(x.j)}</small></div>
+        <div key={x.j}><div><b style={{ bottom: `${(x.v / topo) * 100}%` }}><u>{x.v}×</u></b><i style={{ height: `${(x.v / topo) * 100}%` }} /><s style={{ bottom: `${(x.normal / topo) * 100}%` }} /></div><small>{x.j === r.concursos ? 'todos' : fmt(x.j)}</small></div>
       ))}</div>
     </div>
   );
@@ -98,8 +109,20 @@ function BarrasJanelas({ r, c }: { r: Consulta; c: Contas }) {
 
 const Detalhe = ({ r }: { r: Consulta }) => {
   const pct = r.esperado ? (r.vezes / r.esperado - 1) * 100 : 0;
-  return <span>{r.atraso ? <>Última vez no concurso <b>{r.ultimoConcurso}</b></> : <>Saiu no último concurso (<b>{r.ultimoConcurso}</b>)</>}{r.vezes >= 3 ? <><br />{pct >= 0 ? '+' : ''}{n1(pct)}% do esperado</> : <><br />Saiu só {r.vezes} {r.vezes === 1 ? 'vez' : 'vezes'}: ainda não dá para falar em média</>}</span>;
+  return <span>{r.atraso ? <>Última vez no concurso <b>{r.ultimoConcurso}</b></> : <>Saiu no último concurso (<b>{r.ultimoConcurso}</b>)</>}{r.vezes >= 3 ? <><br />Saiu {n1(Math.abs(pct))}% {pct >= 0 ? 'a mais' : 'a menos'} que o esperado</> : <><br />Saiu só {r.vezes} {r.vezes === 1 ? 'vez' : 'vezes'}: ainda não dá para falar em média</>}</span>;
 };
+
+/** Antes de marcar: o que dá para consultar e três atalhos com as mais atrasadas de hoje. */
+function Comeco({ c, e }: { c: Contas; e: Estado }) {
+  const l = useMemo(() => ([['Dezena', 1, 1], ['Dupla', 2, 1], ['Trio', 3, 4]] as const).map(([nome, k, vezes]) => ({ nome, a: atrasos(c.hist, k, 1, vezes)[0] })), [c.hist]);
+  return (
+    <div className="pn-comeco">
+      <p className="pn-nunca"><b>Escolha as dezenas no cartão</b>Uma dezena, uma dupla, um trio ou até as suas 6 da sorte: aqui aparece há quantos concursos elas não saem juntas.</p>
+      <h3>Ou veja as mais atrasadas de hoje</h3>
+      {l.map(({ nome, a }) => <button key={nome} type="button" onClick={() => e.setMarcadas(a.dezenas)}><span>{nome}</span><Bolas ds={a.dezenas} /><b>{fmt(a.atraso)}<small> sem sair</small></b></button>)}
+    </div>
+  );
+}
 
 function useEsc(fechar: () => void) {
   useEffect(() => { const ao = (ev: KeyboardEvent) => { if (ev.key === 'Escape') fechar(); }; addEventListener('keydown', ao); return () => removeEventListener('keydown', ao); }, [fechar]);
@@ -118,19 +141,18 @@ export function CombinacaoTela({ c, proximo, fechar }: { c: Contas; proximo: num
       <header><h2 id="pn-tela-tit">Minha combinação ainda está atrasada?</h2><span className="pn-ate">até o concurso <b>{c.hist.length}</b> · próximo sorteio: <b>{proximo}</b></span><button type="button" className="pn-btn" onClick={fechar}>× Fechar</button></header>
       <div className="pn-tela-grade">
         <div className="pn-tela-col">
-          <section className="pn-caixa forte">
+          <section className={`pn-caixa forte ${e.acompanhadas.length ? '' : 'cresce'}`}>
             <div className="pn-caixa-tit"><h3>Cartão: marque aqui</h3><span>{e.marcadas.length} de {K}</span></div>
             <Cartao e={e} />
             <div className="pn-cartao-pe"><span>Marque de 1 a 6 dezenas. Toque de novo para desmarcar.</span><button type="button" className="pn-btn alt" disabled={!e.marcadas.length} onClick={() => e.setMarcadas([])}>Limpar</button></div>
           </section>
-          <section className="pn-caixa cresce"><h3>Combinações que eu acompanho</h3><Acompanhadas e={e} /></section>
+          <section className={`pn-caixa ${e.acompanhadas.length ? 'cresce' : ''}`}><h3>Combinações que eu acompanho</h3><Acompanhadas e={e} /></section>
         </div>
         <div className="pn-tela-col">
           <section className="pn-caixa cresce pn-meio">
-            {r ? <div className="pn-meio-tit"><b>{nomeTam(r.dezenas.length)}</b><Bolas ds={r.dezenas} tipo="branca" />{r.vezes > 0 && noRecorde(r) && <Recorde />}</div>
-              : <div className="pn-meio-tit"><b>Escolha as dezenas no cartão</b></div>}
-            {!r ? <p className="pn-nunca">Uma dezena, uma dupla, um trio ou até as suas 6 da sorte: aqui aparece há quantos concursos elas não saem juntas.</p>
-              : !r.vezes ? <Nunca r={r} /> : <>
+            {r && <div className="pn-meio-tit"><b>{nomeTam(r.dezenas.length)}</b><Bolas ds={r.dezenas} tipo="branca" />{r.vezes > 0 && noRecorde(r) && <Recorde />}</div>}
+            {!r ? <Comeco c={c} e={e} />
+              : !r.vezes ? <Nunca r={r} c={c} /> : <>
                 <Relogio r={r} />
                 <div className="pn-atraso"><b>{fmt(r.atraso)}</b><span>{r.atraso === 1 ? 'concurso' : 'concursos'} sem sair</span></div>
                 {temMedia(r) && <div className="pn-zonas"><span className="z1">no costume</span><span className="z2">passou da média</span><span className="z3">mais que o dobro</span></div>}
@@ -181,7 +203,7 @@ export function CombinacaoFaixa({ c }: { c: Contas }) {
               <div className="pn-res-bot"><button type="button" className="pn-btn alt" aria-expanded={mais} onClick={() => setMais((m) => !m)}>{mais ? 'Ver menos' : 'Ver mais'}</button><BotaoAcompanhar e={e} /></div>
               {mais && <><p className="pn-detalhe"><Detalhe r={r} />{r.maiorAtraso > r.atraso && <span>Faltam {fmt(r.maiorAtraso - r.atraso)} para o recorde</span>}</p><BarrasJanelas r={r} c={c} /></>}
             </div>
-          ) : <div className="pn-res"><Nunca r={r} /><div className="pn-res-bot"><span /><BotaoAcompanhar e={e} /></div></div>)}
+          ) : <div className="pn-res"><Nunca r={r} c={c} /><div className="pn-res-bot"><span /><BotaoAcompanhar e={e} /></div></div>)}
           <h3>Combinações que eu acompanho</h3>
           <Acompanhadas e={e} />
         </div>
