@@ -434,3 +434,4 @@ html{background:var(--bg)}
 .recorde-info .tag{margin-left:0}
 .recordes-sel{font-size:13px;margin:12px 0 0;padding-top:10px;border-top:1px solid var(--line);color:var(--mut)}.recordes-sel b{color:var(--ink)}
 @media (max-width:420px){.recorde-bolas i{width:34px;height:34px;font-size:13px}.ciclo-destaque-bolas i{width:42px;height:42px;font-size:18px}}
+.card.aguardando{border-left:4px solid var(--p);background:color-mix(in srgb,var(--p) 12%,transparent)}

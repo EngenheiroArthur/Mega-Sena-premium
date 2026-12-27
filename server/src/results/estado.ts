@@ -28,6 +28,16 @@ export async function gravarEstado(arq: string, ultimoGravado: number, ultimoOfi
 const aaaammdd = (br: string) => br.split('/').reverse().join('');
 
 /**
+ * Aviso para os clientes no Painel: só quando o resultado está atrasado (passou do horário-limite
+ * do sorteio anunciado pela CAIXA e ainda não entrou). Não diz o motivo, só que o app aguarda o oficial.
+ */
+export function aguardandoOficial(ultimoGravado: number, proximo: { concurso: number; data: string } | null | undefined, agora = agoraBrasilia()): { concurso: number; data: string } | null {
+  if (!proximo?.data || ultimoGravado >= proximo.concurso) return null;
+  const hoje = aaaammdd(agora.data), dia = aaaammdd(proximo.data);
+  return hoje > dia || (hoje === dia && agora.minuto >= LIMITE_ALERTA) ? { concurso: proximo.concurso, data: proximo.data } : null;
+}
+
+/**
  * Lista do que está esperando: os pendentes da última rodada e, se o sorteio anunciado pela
  * CAIXA já passou (a partir das 22h do dia) e o resultado não entrou, esse concurso também.
  */

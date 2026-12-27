@@ -23,6 +23,11 @@ export async function atualizar(hist: Resultado[], oficial: Fonte, conferencia: 
     rel.pendentes.push({ concurso: hist.length + 1, motivo: `fonte oficial indisponível: ${(e as Error).message}` });
     return rel;
   }
+  // o endereço "último" da CAIXA às vezes demora a virar (08/12/2026: dizia 3095 com o 3096 já publicado):
+  // confere também os números seguintes direto, até não existir
+  for (let k = 0; k < 3; k++) {
+    try { const prox = await oficial.get(ultimo.concurso + 1); if (prox.concurso !== ultimo.concurso + 1) break; ultimo = prox; } catch { break; }
+  }
   rel.ultimoOficial = ultimo.concurso;
   for (let n = hist.length + 1; n <= ultimo.concurso; n++) {
     let a: Resultado;
