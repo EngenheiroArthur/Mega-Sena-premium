@@ -5,11 +5,11 @@ Com mais de um bolao no dia, use --bolao N para cada um (o primeiro e refeito co
 sai em pasta_saida/Bolao N, com o numero no nome dos arquivos, no cartao, na mensagem e na planilha.
 Concurso, data, titulo, premio estimado (vazio = nao mostra) e tema (normal/virada) vem do dados.json.
 --pasta "Familia X" acrescenta um nome so na subpasta ("Bolao 2 - Familia X"), nunca no que vai para o cliente.
-DEPOIS DO SORTEIO: acrescente --resultado "01 02 03 04 05 06". Sai so "Conferência Mega-Sena N - Resultado CCCC.xlsx"
-(preenchida) e "Resumo Mega-Sena CCCC.txt". O valor dos premios vem da CAIXA (e as dezenas sao comparadas com as dela);
+DEPOIS DO SORTEIO: acrescente --resultado "01 02 03 04 05 06". Sai so "Conferência Mega-Sena N - Resultado CCCC - Megavision.xlsx"
+(preenchida) e "Resumo Mega-Sena CCCC - Megavision.txt". O valor dos premios vem da CAIXA (e as dezenas sao comparadas com as dela);
 se a CAIXA ainda nao publicou, o resumo sai avisando, e e so rodar de novo. --premios "quadra,quina,sena" informa a mao.
 --sem-caixa e so para ensaio.
-Os nomes NAO podem ser "Resultado*.xlsx" nem "NNN.txt": a automacao da Lotofacil procura
+Todo nome de arquivo termina com " - Megavision". Os nomes NAO podem ser "Resultado*.xlsx" nem "NNN.txt": a automacao da Lotofacil procura
 esses nomes tambem nas subpastas do dia."""
 import sys, re, math, random, tempfile, os, argparse, base64, subprocess, json, datetime, urllib.request
 AQUI=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,os.path.join(AQUI,'lib'))
@@ -33,7 +33,8 @@ jogos.sort(); n=len(jogos); dez=sorted({d for j in jogos for d in j})
 BN=f'Bolão {a.bolao}' if a.bolao else ''; SUF=f' - {BN}' if BN else ''
 if BN: a.saida=os.path.join(a.saida,BN+(f' - {a.pasta}' if a.pasta else ''))
 os.makedirs(a.saida,exist_ok=True); ex='EXEMPLO - ' if a.exemplo else ''
-def arq(x): return os.path.join(a.saida,ex+x)
+MARCA=' - Megavision'  # todo arquivo termina com o nome de quem criou (regra de 30/12/2026)
+def arq(x): b,e=os.path.splitext(x); return os.path.join(a.saida,ex+b+MARCA+e)
 def mil(x): return f'{x:,}'.replace(',','.')
 RES=[]; PREM={4:None,5:None,6:None}; ACERT=[]
 def reais(v): return 'R$ '+f'{v:,.2f}'.replace(',','_').replace('.',',').replace('_','.')
